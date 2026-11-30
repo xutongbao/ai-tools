@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Tools</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo">AI</span>
+        <div class="brand-text">
+          <strong>AI Tools</strong>
+          <small>开发者小工具集</small>
+        </div>
+      </div>
+
+      <div class="search">
+        <input id="search" type="search" placeholder="搜索工具…" autocomplete="off">
+      </div>
+
+      <nav id="menu" class="menu"></nav>
+
+      <div class="sidebar-footer">
+        <span id="count" class="count"></span>
+        <button id="theme" class="icon-btn" title="切换主题">◐</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <button id="toggle" class="icon-btn" title="收起菜单">☰</button>
+        <div id="crumb" class="crumb">选择一个工具</div>
+        <a id="open-direct" class="open-direct" target="_blank" rel="noopener" hidden>新窗口打开 ↗</a>
+      </div>
+
+      <div class="frame-wrap">
+        <div id="welcome" class="welcome">
+          <h1>AI Tools</h1>
+          <p>从左侧选择一个工具开始。</p>
+          <p class="muted">每个工具都是独立 HTML，也可以直接双击打开。</p>
+        </div>
+        <iframe id="frame" title="工具页面" hidden></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script src="tools.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

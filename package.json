@@ -1,0 +1,11 @@
+{
+  "name": "ai-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered developer tools — built in public, one tool at a time.",
+  "scripts": {
+    "dev": "node server/src/index.js",
+    "start": "node server/src/index.js",
+    "install:server": "npm --prefix server install"
+  }
+}
