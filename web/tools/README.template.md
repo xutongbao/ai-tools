@@ -12,10 +12,6 @@
 
 https://chat.xutongbao.top/ai-tools/tools/<tool-id>/index.html
 
-## 开发地址
-
-http://20.51.117.204:5800/tools/<tool-id>/index.html
-
 ## 使用说明
 
 打开在线地址即可使用；也可以直接双击本目录的 `index.html`。

@@ -101,12 +101,11 @@ cp node_modules/dayjs/dayjs.min.js vendor/dayjs/
 
 ## 部署
 
-| 环境 | 目录 | 分支 | 端口 | 地址 |
-| --- | --- | --- | --- | --- |
-| 开发 | `C:\apps\ai-tools-dev` | `dev` | 5800 | http://20.51.117.204:5800/ |
-| 生产 | `C:\apps\ai-tools-prod` | `main` | 5801 | https://chat.xutongbao.top/ai-tools/ |
+| 环境 | 分支 | 地址 |
+| --- | --- | --- |
+| 生产 | `main` | https://chat.xutongbao.top/ai-tools/ |
 
-生产由阿里云 nginx 反代到 Azure `5801`。
+开发环境仅在本地 / 内网验证，不对外暴露地址。
 
 ## API
 
