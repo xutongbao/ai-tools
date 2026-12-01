@@ -7,6 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 8787;
 const WEB = path.join(__dirname, '..', '..', 'web');
 
+app.use(express.json({ limit: '256kb' }));
 app.use(express.static(WEB));
 
 function readTools() {
@@ -28,6 +29,8 @@ app.get('/api/tools', (req, res) => {
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, uptime: process.uptime() });
 });
+
+app.use('/api/tools/craft-lite', require('../tools/craft-lite'));
 
 app.listen(PORT, () => {
   console.log('AI Tools running at http://127.0.0.1:' + PORT);

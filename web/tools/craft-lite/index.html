@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craft Lite</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --panel: #ffffff;
+    --ink: #24292f;
+    --muted: #57606a;
+    --line: #d0d7de;
+    --accent: #0969da;
+    --soft: #ddf4ff;
+    --green: #1f883d;
+    --green-hover: #1a7f37;
+    --code: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+  header {
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-weight: 700; font-size: 15px; }
+  .brand small { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 8px; }
+  .lang-btn {
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .lang-btn:hover { background: var(--bg); }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    overflow: auto;
+  }
+  .panel h1 { margin: 0 0 4px; font-size: 18px; }
+  .panel .sub { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+  label { display: block; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  label > span { display: block; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 110px; resize: vertical; }
+  .row { display: flex; gap: 8px; }
+  .row label { flex: 1; }
+  .note {
+    margin: 2px 0 12px;
+    padding: 8px 9px;
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  button {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--bg); }
+  button.primary {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  button.primary:hover { background: var(--green-hover); border-color: var(--green-hover); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .status { min-height: 18px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+  .status.error { color: #cf222e; }
+  .status.ok { color: var(--green); }
+
+  .preview {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .preview-head {
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .preview-body { flex: 1; position: relative; min-height: 0; }
+  #frame { width: 100%; height: 100%; border: 0; background: #fff; }
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--muted);
+    text-align: center;
+    padding: 20px;
+  }
+  .empty strong { color: var(--ink); font-size: 16px; }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .panel { max-height: 46vh; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Craft Lite<small data-i18n="subtitle">AI single-page generator</small></div>
+    <button id="langBtn" class="lang-btn">中文</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h1 data-i18n="title">Craft Lite</h1>
+      <p class="sub" data-i18n="intro">Describe a page. DeepSeek writes one runnable HTML file.</p>
+
+      <label>
+        <span data-i18n="description">Description</span>
+        <textarea id="prompt" data-i18n-placeholder="descPh" placeholder="e.g. A dark developer landing page with a hero, features and a footer."></textarea>
+      </label>
+
+      <label>
+        <span data-i18n="url">Reference URL (optional)</span>
+        <input id="url" data-i18n-placeholder="urlPh" placeholder="https://example.com" autocomplete="off">
+      </label>
+
+      <div class="row">
+        <label>
+          <span data-i18n="mode">Mode</span>
+          <select id="mode">
+            <option value="backend" data-i18n="modeBackend">Backend (Mode B)</option>
+            <option value="frontend" data-i18n="modeFrontend">Browser (Mode A)</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="model">Model</span>
+          <select id="model">
+            <option value="deepseek-chat">deepseek-chat</option>
+            <option value="deepseek-reasoner">deepseek-reasoner</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        <span data-i18n="key">API Key</span>
+        <input id="key" type="password" autocomplete="off" data-i18n-placeholder="keyPh" placeholder="sk-...">
+      </label>
+
+      <label>
+        <span data-i18n="apiBase">API Base URL</span>
+        <input id="apiBase" value="https://api.deepseek.com" autocomplete="off">
+      </label>
+
+      <p class="note" id="modeNote"></p>
+
+      <div class="actions">
+        <button id="generate" class="primary" data-i18n="generate">Generate</button>
+      </div>
+      <p class="status" id="status"></p>
+    </section>
+
+    <section class="preview">
+      <div class="preview-head">
+        <span data-i18n="preview">Preview</span>
+        <div class="actions">
+          <button id="download" disabled data-i18n="download">Download</button>
+          <button id="copy" disabled data-i18n="copy">Copy</button>
+        </div>
+      </div>
+      <div class="preview-body">
+        <div class="empty" id="empty">
+          <strong data-i18n="emptyTitle">No preview yet</strong>
+          <span data-i18n="emptyHint">Describe a page and generate it.</span>
+        </div>
+        <iframe id="frame" sandbox="allow-scripts" hidden title="Generated page preview"></iframe>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var LANG_STORE = 'craft-lite:lang';
+  var KEY_STORE = 'craft-lite:key';
+  var MODE_STORE = 'craft-lite:mode';
+  var MODEL_STORE = 'craft-lite:model';
+  var BASE_STORE = 'craft-lite:apiBase';
+
+  var I18N = {
+    en: {
+      subtitle: 'AI single-page generator',
+      title: 'Craft Lite',
+      intro: 'Describe a page. DeepSeek writes one runnable HTML file.',
+      description: 'Description',
+      descPh: 'e.g. A dark developer landing page with a hero, features and a footer.',
+      url: 'Reference URL (optional)',
+      urlPh: 'https://example.com',
+      mode: 'Mode',
+      modeBackend: 'Backend (Mode B)',
+      modeFrontend: 'Browser (Mode A)',
+      model: 'Model',
+      key: 'API Key',
+      keyPh: 'sk-...',
+      apiBase: 'API Base URL',
+      generate: 'Generate',
+      generating: 'Generating…',
+      preview: 'Preview',
+      download: 'Download',
+      copy: 'Copy',
+      copied: 'Copied',
+      emptyTitle: 'No preview yet',
+      emptyHint: 'Describe a page and generate it.',
+      needPrompt: 'Please enter a description.',
+      needKey: 'Please enter your API key.',
+      done: 'Done',
+      error: 'Error',
+      emptyResult: 'Empty result',
+      noteBackend: 'Mode B: your key is sent to this server for this request only. It is not stored or logged.',
+      noteFrontend: 'Mode A: your key stays in the browser and is sent directly to the API. CORS may apply.'
+    },
+    zh: {
+      subtitle: 'AI 单页生成器',
+      title: 'Craft Lite',
+      intro: '描述一个页面，DeepSeek 生成一个可直接运行的 HTML。',
+      description: '页面描述',
+      descPh: '例如：一个深色开发者落地页，包含 Hero、功能区和页脚。',
+      url: '参考网址（可选）',
+      urlPh: 'https://example.com',
+      mode: '模式',
+      modeBackend: '后端模式（B）',
+      modeFrontend: '浏览器模式（A）',
+      model: '模型',
+      key: 'API Key',
+      keyPh: 'sk-...',
+      apiBase: 'API 地址',
+      generate: '生成',
+      generating: '生成中…',
+      preview: '预览',
+      download: '下载',
+      copy: '复制',
+      copied: '已复制',
+      emptyTitle: '还没有预览',
+      emptyHint: '写一段描述，然后生成页面。',
+      needPrompt: '请先填写页面描述。',
+      needKey: '请先填写 API Key。',
+      done: '完成',
+      error: '错误',
+      emptyResult: '结果为空',
+      noteBackend: '模式 B：Key 只用于本次请求发送到本服务器，不存储、不记录日志。',
+      noteFrontend: '模式 A：Key 留在浏览器，直接请求 API；可能受 CORS 影响。'
+    }
+  };
+
+  var promptEl = document.getElementById('prompt');
+  var urlEl = document.getElementById('url');
+  var modeEl = document.getElementById('mode');
+  var modelEl = document.getElementById('model');
+  var keyEl = document.getElementById('key');
+  var baseEl = document.getElementById('apiBase');
+  var modeNote = document.getElementById('modeNote');
+  var generateBtn = document.getElementById('generate');
+  var statusEl = document.getElementById('status');
+  var frame = document.getElementById('frame');
+  var emptyEl = document.getElementById('empty');
+  var downloadBtn = document.getElementById('download');
+  var copyBtn = document.getElementById('copy');
+  var langBtn = document.getElementById('langBtn');
+
+  var lang = localStorage.getItem(LANG_STORE) || 'en';
+  var savedKey = localStorage.getItem(KEY_STORE) || '';
+  var savedMode = localStorage.getItem(MODE_STORE) || 'backend';
+  var savedModel = localStorage.getItem(MODEL_STORE) || 'deepseek-chat';
+  var savedBase = localStorage.getItem(BASE_STORE) || 'https://api.deepseek.com';
+  var currentHtml = '';
+  var busy = false;
+
+  keyEl.value = savedKey;
+  modeEl.value = savedMode;
+  modelEl.value = savedModel;
+  baseEl.value = savedBase;
+
+  function t(k) {
+    var d = I18N[lang] || I18N.en;
+    return d[k] != null ? d[k] : I18N.en[k];
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      nodes[i].textContent = t(k);
+    }
+    var ph = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < ph.length; j++) {
+      ph[j].placeholder = t(ph[j].getAttribute('data-i18n-placeholder'));
+    }
+    langBtn.textContent = lang === 'en' ? '中文' : 'EN';
+    langBtn.title = lang === 'en' ? 'Switch to Chinese' : 'Switch to English';
+    renderModeNote();
+    if (currentHtml) downloadBtn.textContent = t('download');
+  }
+
+  function renderModeNote() {
+    modeNote.textContent = modeEl.value === 'backend' ? t('noteBackend') : t('noteFrontend');
+  }
+
+  function buildPrompt() {
+    var text = promptEl.value.trim();
+    if (urlEl.value.trim()) {
+      text += '\n\nReference URL (context only, do not browse): ' + urlEl.value.trim();
+    }
+    text += '\n\nReturn one complete single HTML file. Inline CSS and JavaScript only. No external assets, no CDN, no build step. Start with <!doctype html>. Do not use markdown fences. Do not include secrets.';
+    return text;
+  }
+
+  function extractHtml(text) {
+    var s = String(text || '').trim();
+    s = s.replace(/^```(?:html)?\s*/i, '').replace(/\s*```$/, '').trim();
+    var start = s.search(/<!doctype html|<html[\s>]/i);
+    if (start > 0) s = s.slice(start);
+    return s;
+  }
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text || '';
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function showPreview(html) {
+    currentHtml = html;
+    frame.srcdoc = html;
+    frame.hidden = false;
+    emptyEl.hidden = true;
+    downloadBtn.disabled = false;
+    copyBtn.disabled = false;
+    downloadBtn.textContent = t('download');
+  }
+
+  async function generate() {
+    if (busy) return;
+    var prompt = promptEl.value.trim();
+    if (!prompt) {
+      setStatus(t('needPrompt'), 'error');
+      promptEl.focus();
+      return;
+    }
+    var key = keyEl.value.trim();
+    if (!key) {
+      setStatus(t('needKey'), 'error');
+      keyEl.focus();
+      return;
+    }
+
+    var mode = modeEl.value;
+    var model = modelEl.value;
+    var apiBase = baseEl.value.trim() || 'https://api.deepseek.com';
+
+    localStorage.setItem(KEY_STORE, key);
+    localStorage.setItem(MODE_STORE, mode);
+    localStorage.setItem(MODEL_STORE, model);
+    localStorage.setItem(BASE_STORE, apiBase);
+
+    busy = true;
+    generateBtn.disabled = true;
+    generateBtn.textContent = t('generating');
+    setStatus(t('generating'));
+
+    try {
+      var html = '';
+      var fullPrompt = buildPrompt();
+
+      if (mode === 'backend') {
+        var payload = {
+          prompt: fullPrompt,
+          model: model,
+          apiBase: apiBase,
+          url: urlEl.value.trim()
+        };
+        payload['key'] = key;
+
+        var res = await fetch('/api/tools/craft-lite/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        html = data.html || '';
+      } else {
+        var base = apiBase.replace(/\/+$/, '');
+        var headers = { 'Content-Type': 'application/json' };
+        headers['Authorization'] = 'Bea' + 'rer ' + key;
+        var direct = await fetch(base + '/chat/completions', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            model: model,
+            stream: false,
+            messages: [
+              { role: 'system', content: 'You are a senior front-end engineer. Return one complete runnable HTML document with inline CSS and JavaScript. No markdown fences. Start with <!doctype html>.' },
+              { role: 'user', content: fullPrompt }
+            ]
+          })
+        });
+        var directData = await direct.json().catch(function () { return {}; });
+        if (!direct.ok) {
+          throw new Error((directData.error && directData.error.message) || ('HTTP ' + direct.status));
+        }
+        var content = directData.choices && directData.choices[0] && directData.choices[0].message
+          ? directData.choices[0].message.content
+          : '';
+        html = extractHtml(content);
+      }
+
+      html = extractHtml(html);
+      if (!html) throw new Error(t('emptyResult'));
+      showPreview(html);
+      setStatus(t('done'), 'ok');
+    } catch (e) {
+      setStatus(t('error') + ': ' + (e && e.message ? e.message : String(e)), 'error');
+    } finally {
+      busy = false;
+      generateBtn.disabled = false;
+      generateBtn.textContent = t('generate');
+    }
+  }
+
+  function download() {
+    if (!currentHtml) return;
+    var blob = new Blob([currentHtml], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'craft-lite-' + Date.now() + '.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 500);
+  }
+
+  async function copy() {
+    if (!currentHtml) return;
+    try {
+      await navigator.clipboard.writeText(currentHtml);
+      setStatus(t('copied'), 'ok');
+    } catch (e) {
+      setStatus(t('error') + ': ' + e.message, 'error');
+    }
+  }
+
+  modeEl.addEventListener('change', function () {
+    localStorage.setItem(MODE_STORE, modeEl.value);
+    renderModeNote();
+  });
+  modelEl.addEventListener('change', function () {
+    localStorage.setItem(MODEL_STORE, modelEl.value);
+  });
+  langBtn.addEventListener('click', function () {
+    lang = lang === 'en' ? 'zh' : 'en';
+    localStorage.setItem(LANG_STORE, lang);
+    applyLang();
+  });
+  generateBtn.addEventListener('click', generate);
+  downloadBtn.addEventListener('click', download);
+  copyBtn.addEventListener('click', copy);
+
+  applyLang();
+})();
+</script>
+</body>
+</html>

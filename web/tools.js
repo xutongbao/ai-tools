@@ -30,6 +30,15 @@ window.AI_TOOLS = [
         desc: '极简单页 DeepSeek 聊天，单 HTML',
         descEn: 'Minimal single-page DeepSeek chat in one HTML file',
         tags: ['ai', 'chat', 'deepseek']
+      },
+      {
+        id: 'craft-lite',
+        name: 'Craft Lite',
+        nameEn: 'Craft Lite',
+        path: 'tools/craft-lite/index.html',
+        desc: '描述 → 生成单文件 HTML，支持前端/后端模式',
+        descEn: 'Describe a page → generate a single HTML file, frontend or backend mode',
+        tags: ['ai', 'html', 'generator', 'craft']
       }
     ]
   }
