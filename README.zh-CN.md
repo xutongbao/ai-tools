@@ -34,9 +34,15 @@
     │  │  └─ style.css
     │  ├─ tools.js             # 工具注册表
     │  └─ tools/
-    │     └─ hello/
-    │        ├─ index.html     # 可双击的独立工具页
-    │        └─ README.md      # 工具介绍 + 在线地址
+    │     ├─ hello/
+    │     │  ├─ index.html     # 可双击的独立工具页
+    │     │  └─ README.md      # 工具介绍 + 在线地址
+    │     └─ deepseek-chat/
+    │        ├─ index.html
+    │        ├─ README.md
+    │        └─ vendor/
+    │           ├─ marked.min.js
+    │           └─ purify.min.js
     └─ package.json
 
 ## 快速开始
@@ -56,22 +62,30 @@
 
     { id: 'json-format', name: 'JSON 格式化', nameEn: 'JSON Formatter', path: 'tools/json-format/index.html', desc: '格式化、压缩、校验 JSON', descEn: 'Format, minify and validate JSON', tags: ['json'] }
 
-4. 刷新页面即可，无需构建。
+## 工具开发规则
+
+1. 一个工具一个文件夹：web/tools/<tool-id>/ 里放 index.html、README.md 和可选的 vendor/。
+2. 小工具不构建：CSS/JS 内联，不建 package.json，不引入打包器，不需要编译。
+3. 依赖放在工具目录里：把 npm 的浏览器版文件放到 web/tools/<tool-id>/vendor/，用相对路径 script 引入；不要建全局 web/vendor。
+4. 独立和 iframe 都能用：只用相对路径，双击 index.html 也能运行。
+5. 中英文界面：提供中英文文案，并记住语言选择。
+6. GitHub 风格：主按钮 #1f883d，链接 #0969da，边框 #d0d7de，背景 #f6f8fa，文字 #24292f，次要 #57606a，高亮 #ddf4ff。
+7. 在 web/tools.js 注册：id、name/nameEn、path、desc/descEn、tags。
+8. 每个工具带 README：功能、在线地址、依赖；不要写开发 IP 和密钥。
+9. API Key、Token 只放浏览器 localStorage，不提交到仓库。
+10. 尽量不加依赖；需要时只 vendor 浏览器版文件。
 
 ## 使用 npm 包
 
-工具页要能双击运行，不要使用裸模块名。推荐把包复制到 web/vendor/，用相对路径引用；
-只在线使用的页面也可以直接用 CDN。
+把浏览器版文件放到工具自己的 vendor/：
 
-    cd web
-    npm init -y
-    npm i dayjs
-    mkdir -p vendor/dayjs
-    cp node_modules/dayjs/dayjs.min.js vendor/dayjs/
+    web/tools/<tool-id>/vendor/dayjs.min.js
 
-然后在工具 HTML 里：
+工具 HTML 里：
 
-    <script src="../../vendor/dayjs/dayjs.min.js"></script>
+    <script src="vendor/dayjs.min.js"></script>
+
+不需要 package.json，不需要构建。
 
 ## 部署
 

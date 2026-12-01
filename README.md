@@ -34,9 +34,15 @@
     │  │  └─ style.css
     │  ├─ tools.js             # tool registry
     │  └─ tools/
-    │     └─ hello/
-    │        ├─ index.html     # standalone tool page
-    │        └─ README.md      # tool intro + public URL
+    │     ├─ hello/
+    │     │  ├─ index.html     # standalone tool page
+    │     │  └─ README.md      # tool intro + public URL
+    │     └─ deepseek-chat/
+    │        ├─ index.html
+    │        ├─ README.md
+    │        └─ vendor/
+    │           ├─ marked.min.js
+    │           └─ purify.min.js
     └─ package.json
 
 ## Quick start
@@ -56,23 +62,32 @@ You can also open web/tools/hello/index.html directly in a browser.
 
     { id: 'json-format', name: 'JSON 格式化', nameEn: 'JSON Formatter', path: 'tools/json-format/index.html', desc: '格式化、压缩、校验 JSON', descEn: 'Format, minify and validate JSON', tags: ['json'] }
 
-4. Reload the page. No build step.
+## Tool development rules
+
+These rules keep the catalog consistent, offline-friendly and easy to maintain.
+
+1. One tool, one folder: web/tools/<tool-id>/ contains index.html, README.md and optional vendor/.
+2. No build for small tools: inline CSS/JS, no package.json, no bundler, no compile step.
+3. Dependencies live inside the tool: put browser-ready npm files in web/tools/<tool-id>/vendor/ and load them with relative script tags. No global web/vendor folder.
+4. Works standalone and in the iframe: use relative paths only; opening index.html directly must still work.
+5. Bilingual UI: provide English and Chinese labels and persist the selected language.
+6. GitHub-style theme: primary #1f883d, links #0969da, border #d0d7de, background #f6f8fa, text #24292f, muted #57606a, highlight #ddf4ff.
+7. Register in web/tools.js with id, name/nameEn, path, desc/descEn and tags.
+8. Each tool ships a README with features, public URL and dependencies. Never put the dev IP or secrets in it.
+9. API keys and tokens stay in the browser localStorage; never commit them.
+10. Prefer no dependency. When a library is required, vendor only the browser build you need.
 
 ## Using npm packages
 
-Each tool page should keep working when opened directly, so avoid bare module imports.
-Vendor the package into web/vendor/ and reference it with a relative path, or use a CDN
-for online-only pages.
+Download the browser build and vendor it inside the tool:
 
-    cd web
-    npm init -y
-    npm i dayjs
-    mkdir -p vendor/dayjs
-    cp node_modules/dayjs/dayjs.min.js vendor/dayjs/
+    web/tools/<tool-id>/vendor/dayjs.min.js
 
 Then in the tool HTML:
 
-    <script src="../../vendor/dayjs/dayjs.min.js"></script>
+    <script src="vendor/dayjs.min.js"></script>
+
+No package.json and no build step are needed.
 
 ## Deployment
 
