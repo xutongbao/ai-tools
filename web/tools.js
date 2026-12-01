@@ -16,5 +16,21 @@ window.AI_TOOLS = [
         tags: ['示例', 'example', 'hello']
       }
     ]
+  },
+  {
+    category: 'AI 工具',
+    categoryEn: 'AI Tools',
+    icon: '🤖',
+    tools: [
+      {
+        id: 'deepseek-chat',
+        name: 'DeepSeek 对话',
+        nameEn: 'DeepSeek Chat',
+        path: 'tools/deepseek-chat/index.html',
+        desc: '极简单页 DeepSeek 聊天，单 HTML',
+        descEn: 'Minimal single-page DeepSeek chat in one HTML file',
+        tags: ['ai', 'chat', 'deepseek']
+      }
+    ]
   }
 ];
