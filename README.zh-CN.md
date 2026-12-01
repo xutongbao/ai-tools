@@ -35,11 +35,13 @@
     │  ├─ tools.js             # 工具注册表
     │  └─ tools/
     │     ├─ hello/
-    │     │  ├─ index.html     # 可双击的独立工具页
-    │     │  └─ README.md      # 工具介绍 + 在线地址
+    │     │  ├─ index.html
+    │     │  ├─ README.md
+    │     │  └─ README.zh-CN.md
     │     └─ deepseek-chat/
     │        ├─ index.html
     │        ├─ README.md
+    │        ├─ README.zh-CN.md
     │        └─ vendor/
     │           ├─ marked.min.js
     │           └─ purify.min.js
@@ -57,7 +59,7 @@
 ## 新增一个工具
 
 1. 新建 web/tools/<tool-id>/index.html
-2. 新建 web/tools/<tool-id>/README.md（功能 + 在线地址）
+2. 新建 README.md（英文，默认）和 README.zh-CN.md（中文）。
 3. 在 web/tools.js 里加一条：
 
     { id: 'json-format', name: 'JSON 格式化', nameEn: 'JSON Formatter', path: 'tools/json-format/index.html', desc: '格式化、压缩、校验 JSON', descEn: 'Format, minify and validate JSON', tags: ['json'] }
@@ -71,7 +73,7 @@
 5. 中英文界面：提供中英文文案，并记住语言选择。
 6. GitHub 风格：主按钮 #1f883d，链接 #0969da，边框 #d0d7de，背景 #f6f8fa，文字 #24292f，次要 #57606a，高亮 #ddf4ff。
 7. 在 web/tools.js 注册：id、name/nameEn、path、desc/descEn、tags。
-8. 每个工具带 README：功能、在线地址、依赖；不要写开发 IP 和密钥。
+8. 每个工具带 README.md（英文，默认）和 README.zh-CN.md（中文）：功能、在线地址、依赖；不要写开发 IP 和密钥。
 9. API Key、Token 只放浏览器 localStorage，不提交到仓库。
 10. 尽量不加依赖；需要时只 vendor 浏览器版文件。
 

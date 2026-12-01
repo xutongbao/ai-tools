@@ -1,48 +1,50 @@
 # DeepSeek Chat
 
-单 HTML 的 DeepSeek 聊天工具，默认流式输出，多会话，本地保存，Markdown 渲染，中英切换。
+**English** | [简体中文](README.zh-CN.md)
 
-## 功能
+A single-file DeepSeek chat tool with streaming, multiple sessions, local history and Markdown rendering.
 
-- 默认流式输出，可随时停止
-- 多会话：新建、切换、删除
-- 聊天记录保存到浏览器 localStorage（最多 30 个会话）
-- Markdown 渲染：代码块、表格、链接、列表
-- 中英文切换，语言选择会记住
-- GitHub 风格配色：绿色主按钮、蓝色链接、GitHub 边框/底色
-- 支持 deepseek-chat / deepseek-reasoner
-- API Key 保存在 localStorage
-- Enter 发送，Shift+Enter 换行
-- 单 HTML，无构建；依赖通过 script 标签引入
+## Features
 
-## 依赖
+- Streaming by default; stop anytime
+- Multiple sessions: create, switch, delete
+- History saved in browser localStorage (up to 30 sessions)
+- Markdown rendering: code blocks, tables, links, lists
+- English / Chinese UI with persisted language
+- GitHub-style palette: green primary buttons, blue links, GitHub borders and background
+- Supports deepseek-chat / deepseek-reasoner
+- API key stored in localStorage
+- Enter to send, Shift+Enter for newline
+- Single HTML, no build; dependencies loaded via script tags
 
-依赖都放在本工具自己的目录里，不存在全局 vendor：
+## Dependencies
+
+Dependencies live inside the tool folder:
 
     web/tools/deepseek-chat/vendor/marked.min.js
     web/tools/deepseek-chat/vendor/purify.min.js
 
-页面中通过相对路径引入：
+In the page:
 
     <script src="vendor/marked.min.js"></script>
     <script src="vendor/purify.min.js"></script>
 
-不需要 package.json，不需要编译。
+No package.json and no build step.
 
-## 在线地址
+## Live
 
 https://chat.xutongbao.top/ai-tools/tools/deepseek-chat/index.html
 
-## 使用
+## Usage
 
-1. 打开页面
-2. 填入 DeepSeek API Key（platform.deepseek.com 获取）
-3. 选择模型，点 Save / 保存
-4. 输入消息，点 Send / 发送
+1. Open the page.
+2. Enter your DeepSeek API key from platform.deepseek.com.
+3. Choose a model and click Save.
+4. Type a message and click Send.
 
-## 说明
+## Notes
 
-- Key 只存在浏览器本地，不会上传到本工具服务器。
-- 会话存在 localStorage，清空浏览器数据会丢失。
-- 浏览器直连如果被 CORS 或网络拦截，需要自备代理。
-- 这是轻量单页版，不包含附件、语音、分支、导入导出。
+- The key is stored only in the browser and is never sent to this tool's server.
+- Sessions are stored in localStorage; clearing browser data removes them.
+- Browser-direct requests may be blocked by CORS or network policy; use your own proxy if needed.
+- This is a lightweight single-page version: no attachments, voice, branches, or import/export.

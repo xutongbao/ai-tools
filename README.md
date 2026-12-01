@@ -35,11 +35,13 @@
     │  ├─ tools.js             # tool registry
     │  └─ tools/
     │     ├─ hello/
-    │     │  ├─ index.html     # standalone tool page
-    │     │  └─ README.md      # tool intro + public URL
+    │     │  ├─ index.html
+    │     │  ├─ README.md
+    │     │  └─ README.zh-CN.md
     │     └─ deepseek-chat/
     │        ├─ index.html
     │        ├─ README.md
+    │        ├─ README.zh-CN.md
     │        └─ vendor/
     │           ├─ marked.min.js
     │           └─ purify.min.js
@@ -57,7 +59,7 @@ You can also open web/tools/hello/index.html directly in a browser.
 ## Add a tool
 
 1. Create web/tools/<tool-id>/index.html
-2. Create web/tools/<tool-id>/README.md (features + public URL)
+2. Create README.md (English, default) and README.zh-CN.md (Chinese) in the tool folder.
 3. Add an entry in web/tools.js:
 
     { id: 'json-format', name: 'JSON 格式化', nameEn: 'JSON Formatter', path: 'tools/json-format/index.html', desc: '格式化、压缩、校验 JSON', descEn: 'Format, minify and validate JSON', tags: ['json'] }
@@ -73,7 +75,7 @@ These rules keep the catalog consistent, offline-friendly and easy to maintain.
 5. Bilingual UI: provide English and Chinese labels and persist the selected language.
 6. GitHub-style theme: primary #1f883d, links #0969da, border #d0d7de, background #f6f8fa, text #24292f, muted #57606a, highlight #ddf4ff.
 7. Register in web/tools.js with id, name/nameEn, path, desc/descEn and tags.
-8. Each tool ships a README with features, public URL and dependencies. Never put the dev IP or secrets in it.
+8. Each tool ships README.md (English, default) and README.zh-CN.md (Chinese) with features, public URL and dependencies. Never put the dev IP or secrets in them.
 9. API keys and tokens stay in the browser localStorage; never commit them.
 10. Prefer no dependency. When a library is required, vendor only the browser build you need.
 

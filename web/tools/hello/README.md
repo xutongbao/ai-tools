@@ -1,19 +1,27 @@
 # Hello World
 
-最简单的示例工具，只显示一行文案。
+**English** | [简体中文](README.zh-CN.md)
 
-## 功能
+A minimal example tool for ai-tools. It verifies the sidebar, the iframe embedding and the standalone page.
 
-- 显示一行 Hello World 文案
+## Features
 
-## 在线地址
+- Plain HTML, CSS and JavaScript
+- No build step and no dependencies
+- Works inside the ai-tools iframe
+- Can be opened directly by double-clicking index.html
+- Simple +1 counter
+
+## Live
 
 https://chat.xutongbao.top/ai-tools/tools/hello/index.html
 
-## 使用说明
+## Usage
 
-打开在线地址即可；也可以直接双击本目录的 `index.html`。
+Open the page and click the button. The counter increases by one.
 
-## 技术说明
+## Files
 
-纯 HTML，无 JavaScript、无外部依赖。
+- index.html
+- README.md (English, default)
+- README.zh-CN.md (Chinese)
