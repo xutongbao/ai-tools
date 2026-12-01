@@ -26,7 +26,7 @@ A single-page AI generator: describe a page, DeepSeek writes one runnable HTML f
 
 ## Inspect and compare
 
-1. Enter a target URL and click Inspect target.
+1. Enter a target URL and click Analyze reference page (the ? button explains what it does).
 2. The backend opens the URL with Playwright Chromium (Edge is only a fallback), captures a screenshot and extracts title, text, colors and font styles.
 3. Generate uses that inspection summary as evidence.
 4. After generation the backend renders the HTML and captures a screenshot.

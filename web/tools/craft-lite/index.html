@@ -103,6 +103,8 @@
     color: var(--ink);
     font-size: 12px;
     cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
   }
   button:hover { background: var(--bg); }
   button.primary {
@@ -114,7 +116,45 @@
   button:disabled { opacity: .5; cursor: not-allowed; }
   .actions { display: flex; gap: 8px; align-items: center; }
   .inspect-row { display: flex; align-items: center; gap: 8px; margin: -2px 0 10px; }
-  .inspect-status { font-size: 11px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inspect-status { flex: 1; min-width: 0; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .help-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--accent);
+    border-color: var(--line);
+  }
+  .help-btn:hover { background: var(--soft); }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(36, 41, 47, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    max-width: 480px;
+    width: 100%;
+    padding: 16px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 14px;
+  }
   .status { min-height: 18px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
   .status.error { color: #cf222e; }
   .status.ok { color: var(--green); }
@@ -145,15 +185,15 @@
     gap: 8px;
     padding: 8px;
     border-bottom: 1px solid var(--line);
-    height: 150px;
-    flex: 0 0 150px;
+    height: 340px;
+    flex: 0 0 340px;
+    overflow-y: auto;
   }
   .shots figure { flex: 1; margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .shots img {
     width: 100%;
-    height: 112px;
-    object-fit: cover;
-    object-position: top;
+    height: 300px;
+    object-fit: contain;
     border: 1px solid var(--line);
     border-radius: 6px;
     background: #fff;
@@ -214,7 +254,8 @@
       </label>
 
       <div class="inspect-row">
-        <button id="inspectBtn" data-i18n="inspect">Inspect target</button>
+        <button id="inspectBtn" data-i18n="inspect">Analyze reference page</button>
+        <button id="inspectHelp" class="help-btn" data-i18n="helpMark" title="?">?</button>
         <span id="inspectStatus" class="inspect-status"></span>
       </div>
 
@@ -283,6 +324,16 @@
   </main>
 </div>
 
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <span data-i18n="helpTitle">About this button</span>
+      <button id="helpClose" class="lang-btn" data-i18n="close">×</button>
+    </div>
+    <p data-i18n="helpBody"></p>
+  </div>
+</div>
+
 <script>
 (function () {
   var LANG_STORE = 'craft-lite:lang';
@@ -323,9 +374,9 @@
       done: 'Done',
       error: 'Error',
       emptyResult: 'Empty result',
-      inspect: 'Inspect target',
+      inspect: 'Analyze reference page',
       inspecting: 'Inspecting…',
-      inspected: 'Target inspected',
+      inspected: 'Reference analyzed',
       needUrl: 'Please enter a URL.',
       target: 'Target',
       generated: 'Generated',
@@ -336,7 +387,15 @@
       refine: 'Refine',
       refining: 'Refining…',
       refined: 'Refined',
-      noHtml: 'Generate a page first.'
+      noHtml: 'Generate a page first.',
+      inspectStat: '{n} chars captured',
+      helpMark: '?',
+      helpTitle: 'What does "Analyze reference page" do?',
+      helpBody: 'It opens the reference URL in a headless browser on the server, takes a screenshot and extracts the title, visible text and main styles. The evidence guides page generation and is shown next to your generated page for comparison. Private/intranet addresses are blocked unless the server allows them.',
+      close: '×',
+      diffPrefix: 'Reference vs generated',
+      diffOverlap: 'text overlap {n}%',
+      diffTitleDiffers: 'titles differ'
     },
     zh: {
       subtitle: 'AI 单页生成器',
@@ -366,9 +425,9 @@
       done: '完成',
       error: '错误',
       emptyResult: '结果为空',
-      inspect: '检查目标',
+      inspect: '分析参考页面',
       inspecting: '检查中…',
-      inspected: '目标已检查',
+      inspected: '参考页已分析',
       needUrl: '请先填写目标 URL。',
       target: '目标',
       generated: '生成结果',
@@ -379,7 +438,15 @@
       refine: '改进',
       refining: '改进中…',
       refined: '已改进',
-      noHtml: '请先生成页面。'
+      noHtml: '请先生成页面。',
+      inspectStat: '已抓取 {n} 字',
+      helpMark: '?',
+      helpTitle: '「分析参考页面」是做什么的？',
+      helpBody: '点击后，服务器会用无头浏览器打开参考网址，截图并提取标题、正文和主要样式。这些信息会作为生成参考，并与你生成的页面并排对比。默认禁止内网地址。',
+      close: '×',
+      diffPrefix: '参考 vs 生成',
+      diffOverlap: '文本重合 {n}%',
+      diffTitleDiffers: '标题不一致'
     }
   };
 
@@ -405,6 +472,9 @@
   var refineBtn = document.getElementById('refine');
   var refineNotes = document.getElementById('refineNotes');
   var diffInfo = document.getElementById('diffInfo');
+  var inspectHelp = document.getElementById('inspectHelp');
+  var helpModal = document.getElementById('helpModal');
+  var helpClose = document.getElementById('helpClose');
 
   var lang = localStorage.getItem(LANG_STORE) || 'en';
   var savedKey = localStorage.getItem(KEY_STORE) || '';
@@ -504,12 +574,12 @@
   function renderDiff() {
     var target = lastInspection, current = lastMetrics;
     if (!target || !current) { diffInfo.hidden = true; return; }
-    var bits = ['text overlap ' + Math.round(textOverlap(target.text, current.text) * 100) + '%'];
+    var bits = [t('diffPrefix') + ': ' + t('diffOverlap').replace('{n}', String(Math.round(textOverlap(target.text, current.text) * 100)))];
     if (target.links != null && current.links != null) bits.push('links ' + target.links + '→' + current.links);
     if (target.buttons != null && current.buttons != null) bits.push('buttons ' + target.buttons + '→' + current.buttons);
     if (target.images != null && current.images != null) bits.push('images ' + target.images + '→' + current.images);
     if (target.headings != null && current.headings != null) bits.push('headings ' + target.headings + '→' + current.headings);
-    if (target.title && current.title && target.title !== current.title) bits.push('title differs');
+    if (target.title && current.title && target.title !== current.title) bits.push(t('diffTitleDiffers'));
     diffInfo.textContent = bits.join(' · ');
     diffInfo.hidden = false;
   }
@@ -596,7 +666,7 @@
       lastInspection = data;
       if (data.screenshot) targetShot.src = data.screenshot;
       shotsEl.hidden = false;
-      inspectStatus.textContent = (data.title || data.url || '') + (data.text ? ' · ' + data.text.slice(0, 80) : '');
+      inspectStatus.textContent = (data.title || data.url || '') + ' · ' + t('inspectStat').replace('{n}', String((data.text || '').length));
       setStatus(t('inspected'), 'ok');
     } catch (e) {
       setStatus(t('error') + ': ' + (e && e.message ? e.message : String(e)), 'error');
@@ -859,6 +929,9 @@
     applyLang();
   });
   inspectBtn.addEventListener('click', inspectTarget);
+  inspectHelp.addEventListener('click', function () { helpModal.hidden = false; });
+  helpClose.addEventListener('click', function () { helpModal.hidden = true; });
+  helpModal.addEventListener('click', function (e) { if (e.target === helpModal) helpModal.hidden = true; });
   generateBtn.addEventListener('click', generate);
   refineBtn.addEventListener('click', refine);
   refineNotes.addEventListener('input', function () {
