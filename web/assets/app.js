@@ -2,7 +2,45 @@
   var DATA = window.AI_TOOLS || [];
   var FAV_KEY = 'ai-tools:favorites';
   var LAST_KEY = 'ai-tools:last';
-  var THEME_KEY = 'ai-tools:theme';
+  var LANG_KEY = 'ai-tools:lang';
+  var WIDTH_KEY = 'ai-tools:sidebarWidth';
+
+  var I18N = {
+    en: {
+      brandSub: 'Developer tools',
+      search: 'Search tools…',
+      favorites: 'Favorites',
+      noMatch: 'No matching tools',
+      toolCount: function (n) { return n + (n === 1 ? ' tool' : ' tools'); },
+      welcomeDesc: 'Pick a tool from the left to get started.',
+      welcomeHint: 'Each tool is a standalone HTML page and can be opened directly.',
+      selectTool: 'Select a tool',
+      openNew: 'Open in new window ↗',
+      toggleMenu: 'Toggle menu',
+      langLabel: '中文',
+      langTitle: 'Switch to Chinese',
+      favAdd: 'Add to favorites',
+      favRemove: 'Remove from favorites',
+      resize: 'Drag to resize'
+    },
+    zh: {
+      brandSub: '开发者小工具集',
+      search: '搜索工具…',
+      favorites: '收藏',
+      noMatch: '没有匹配的工具',
+      toolCount: function (n) { return n + ' 个工具'; },
+      welcomeDesc: '从左侧选择一个工具开始。',
+      welcomeHint: '每个工具都是独立 HTML，也可以直接双击打开。',
+      selectTool: '选择一个工具',
+      openNew: '新窗口打开 ↗',
+      toggleMenu: '收起菜单',
+      langLabel: 'EN',
+      langTitle: 'Switch to English',
+      favAdd: '收藏',
+      favRemove: '取消收藏',
+      resize: '拖动调整宽度'
+    }
+  };
 
   var menuEl = document.getElementById('menu');
   var searchEl = document.getElementById('search');
@@ -11,9 +49,16 @@
   var crumbEl = document.getElementById('crumb');
   var openDirectEl = document.getElementById('open-direct');
   var countEl = document.getElementById('count');
-  var themeBtn = document.getElementById('theme');
+  var langBtn = document.getElementById('lang');
   var toggleBtn = document.getElementById('toggle');
+  var sidebarEl = document.getElementById('sidebar');
+  var resizerEl = document.getElementById('resizer');
+  var brandSubEl = document.getElementById('brand-sub');
+  var welcomeDescEl = document.getElementById('welcome-desc');
+  var welcomeHintEl = document.getElementById('welcome-hint');
 
+  var lang = loadJSON(LANG_KEY, 'en');
+  if (lang !== 'zh' && lang !== 'en') lang = 'en';
   var favorites = loadJSON(FAV_KEY, []);
   var activeId = null;
   var query = '';
@@ -31,18 +76,35 @@
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
   }
 
+  function t(k) {
+    var d = I18N[lang] || I18N.en;
+    return d[k] != null ? d[k] : I18N.en[k];
+  }
+
   var allTools = [];
   DATA.forEach(function (cat) {
-    (cat.tools || []).forEach(function (t) {
-      allTools.push(Object.assign({ category: cat.category, icon: cat.icon }, t));
+    (cat.tools || []).forEach(function (tool) {
+      allTools.push({ tool: tool, category: cat });
     });
   });
 
   function toolById(id) {
     for (var i = 0; i < allTools.length; i++) {
-      if (allTools[i].id === id) return allTools[i];
+      if (allTools[i].tool.id === id) return allTools[i].tool;
     }
     return null;
+  }
+
+  function toolName(tool) {
+    return lang === 'zh' ? tool.name : (tool.nameEn || tool.name);
+  }
+
+  function toolDesc(tool) {
+    return lang === 'zh' ? tool.desc : (tool.descEn || tool.desc);
+  }
+
+  function catTitle(cat) {
+    return lang === 'zh' ? cat.category : (cat.categoryEn || cat.category);
   }
 
   function isFav(id) { return favorites.indexOf(id) !== -1; }
@@ -54,55 +116,59 @@
     render();
   }
 
-  function match(t) {
+  function match(item) {
     if (!query) return true;
+    var tool = item.tool;
     var q = query.toLowerCase();
-    var hay = (t.name + ' ' + (t.desc || '') + ' ' + (t.tags || []).join(' ') + ' ' + t.category).toLowerCase();
+    var hay = (toolName(tool) + ' ' + (toolDesc(tool) || '') + ' ' + (tool.tags || []).join(' ') + ' ' + catTitle(item.category)).toLowerCase();
     return hay.indexOf(q) !== -1;
   }
 
-  function toolRow(t) {
+  function toolRow(item) {
+    var tool = item.tool;
     var row = document.createElement('div');
-    row.className = 'tool-row' + (t.id === activeId ? ' active' : '');
+    row.className = 'tool-row' + (tool.id === activeId ? ' active' : '');
     row.setAttribute('role', 'button');
     row.tabIndex = 0;
 
     var star = document.createElement('button');
-    star.className = 'star' + (isFav(t.id) ? ' on' : '');
-    star.title = isFav(t.id) ? '取消收藏' : '收藏';
-    star.textContent = isFav(t.id) ? '★' : '☆';
+    star.className = 'star' + (isFav(tool.id) ? ' on' : '');
+    star.title = isFav(tool.id) ? t('favRemove') : t('favAdd');
+    star.textContent = isFav(tool.id) ? '★' : '☆';
     star.addEventListener('click', function (e) {
       e.stopPropagation();
-      toggleFav(t.id);
+      toggleFav(tool.id);
     });
 
     var label = document.createElement('div');
     label.className = 'tool-label';
     var name = document.createElement('span');
     name.className = 'tool-name';
-    name.textContent = t.name;
+    name.textContent = toolName(tool);
     label.appendChild(name);
-    if (t.desc) {
+
+    var descText = toolDesc(tool);
+    if (descText) {
       var d = document.createElement('span');
       d.className = 'tool-desc';
-      d.textContent = t.desc;
+      d.textContent = descText;
       label.appendChild(d);
     }
 
     row.appendChild(star);
     row.appendChild(label);
-    row.addEventListener('click', function () { openTool(t.id); });
+    row.addEventListener('click', function () { openTool(tool.id); });
     row.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openTool(t.id);
+        openTool(tool.id);
       }
     });
     return row;
   }
 
-  function categoryBlock(title, icon, tools) {
-    if (!tools.length) return null;
+  function categoryBlock(title, icon, items) {
+    if (!items.length) return null;
     var sec = document.createElement('section');
     sec.className = 'group';
 
@@ -113,7 +179,7 @@
 
     var body = document.createElement('div');
     body.className = 'group-body';
-    tools.forEach(function (t) { body.appendChild(toolRow(t)); });
+    items.forEach(function (item) { body.appendChild(toolRow(item)); });
 
     head.addEventListener('click', function () { sec.classList.toggle('closed'); });
     sec.appendChild(head);
@@ -124,36 +190,44 @@
   function render() {
     menuEl.innerHTML = '';
 
-    var favTools = favorites.map(toolById).filter(Boolean).filter(match);
-    var favBlock = categoryBlock('收藏', '★', favTools);
+    var favItems = favorites.map(function (id) {
+      for (var i = 0; i < allTools.length; i++) {
+        if (allTools[i].tool.id === id) return allTools[i];
+      }
+      return null;
+    }).filter(Boolean).filter(match);
+
+    var favBlock = categoryBlock(t('favorites'), '★', favItems);
     if (favBlock) menuEl.appendChild(favBlock);
 
     DATA.forEach(function (cat) {
-      var tools = (cat.tools || [])
-        .map(function (t) { return Object.assign({ category: cat.category, icon: cat.icon }, t); })
-        .filter(match);
-      var block = categoryBlock(cat.category, cat.icon, tools);
+      var items = (cat.tools || []).map(function (tool) {
+        return { tool: tool, category: cat };
+      }).filter(match);
+      var block = categoryBlock(catTitle(cat), cat.icon, items);
       if (block) menuEl.appendChild(block);
     });
 
     if (!menuEl.children.length) {
       var empty = document.createElement('p');
       empty.className = 'empty';
-      empty.textContent = '没有匹配的工具';
+      empty.textContent = t('noMatch');
       menuEl.appendChild(empty);
     }
-    countEl.textContent = allTools.length + ' 个工具';
+
+    var countFn = t('toolCount');
+    countEl.textContent = typeof countFn === 'function' ? countFn(allTools.length) : allTools.length;
   }
 
   function openTool(id, push) {
-    var t = toolById(id);
-    if (!t) return;
+    var tool = toolById(id);
+    if (!tool) return;
     activeId = id;
-    frameEl.src = t.path;
+    frameEl.src = tool.path;
     frameEl.hidden = false;
     welcomeEl.hidden = true;
-    crumbEl.textContent = t.name;
-    openDirectEl.href = t.path;
+    crumbEl.textContent = toolName(tool);
+    openDirectEl.href = tool.path;
     openDirectEl.hidden = false;
     saveJSON(LAST_KEY, id);
     if (push !== false) location.hash = '#/' + encodeURIComponent(id);
@@ -165,7 +239,7 @@
     frameEl.hidden = true;
     frameEl.removeAttribute('src');
     welcomeEl.hidden = false;
-    crumbEl.textContent = '选择一个工具';
+    crumbEl.textContent = t('selectTool');
     openDirectEl.hidden = true;
     render();
   }
@@ -181,26 +255,69 @@
     showWelcome();
   }
 
+  function applyWidth(w) {
+    document.documentElement.style.setProperty('--sidebar-w', w + 'px');
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.body.dataset.lang = lang;
+    brandSubEl.textContent = t('brandSub');
+    searchEl.placeholder = t('search');
+    langBtn.textContent = t('langLabel');
+    langBtn.title = t('langTitle');
+    welcomeDescEl.textContent = t('welcomeDesc');
+    welcomeHintEl.textContent = t('welcomeHint');
+    toggleBtn.title = t('toggleMenu');
+    resizerEl.title = t('resize');
+    openDirectEl.textContent = t('openNew');
+    if (!activeId) crumbEl.textContent = t('selectTool');
+    render();
+  }
+
+  var savedWidth = loadJSON(WIDTH_KEY, 280);
+  if (typeof savedWidth !== 'number' || savedWidth < 200 || savedWidth > 480) savedWidth = 280;
+  applyWidth(savedWidth);
+
+  resizerEl.addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    var startX = e.clientX;
+    var startW = sidebarEl.getBoundingClientRect().width;
+    document.body.classList.add('resizing');
+
+    function onMove(ev) {
+      var w = Math.max(200, Math.min(480, startW + ev.clientX - startX));
+      applyWidth(w);
+    }
+
+    function onUp() {
+      document.body.classList.remove('resizing');
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      saveJSON(WIDTH_KEY, Math.round(sidebarEl.getBoundingClientRect().width));
+    }
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+
   searchEl.addEventListener('input', function () {
     query = searchEl.value.trim();
     render();
   });
 
-  themeBtn.addEventListener('click', function () {
-    var next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.body.dataset.theme = next;
-    saveJSON(THEME_KEY, next);
+  langBtn.addEventListener('click', function () {
+    lang = lang === 'en' ? 'zh' : 'en';
+    saveJSON(LANG_KEY, lang);
+    applyLang();
   });
 
   toggleBtn.addEventListener('click', function () {
     document.body.classList.toggle('collapsed');
   });
 
-  var savedTheme = loadJSON(THEME_KEY, null);
-  if (savedTheme) document.body.dataset.theme = savedTheme;
-
   window.addEventListener('hashchange', fromHash);
 
-  render();
+  applyLang();
   fromHash();
 })();

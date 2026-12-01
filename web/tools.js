@@ -1,15 +1,19 @@
-// 工具注册表：新增工具时，在 tools/ 下建目录，并在这里加一条。
+// Tool registry. Add a tool: create web/tools/<id>/index.html and a README.md,
+// then add an entry below. English fields are optional but recommended.
 window.AI_TOOLS = [
   {
     category: '入门示例',
+    categoryEn: 'Getting Started',
     icon: '✨',
     tools: [
       {
         id: 'hello',
         name: 'Hello World',
+        nameEn: 'Hello World',
         path: 'tools/hello/index.html',
         desc: '第一个示例：验证菜单、iframe 和独立页面',
-        tags: ['示例', 'hello']
+        descEn: 'A minimal example to verify the menu, iframe and standalone page',
+        tags: ['示例', 'example', 'hello']
       }
     ]
   }

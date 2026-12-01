@@ -1,117 +1,88 @@
 # AI Tools
 
-> 用 AI 写的一批开发者小工具集合。每个工具只做一件事，尽量做到开箱即用。
+[![Website](https://img.shields.io/badge/website-online-brightgreen)](https://chat.xutongbao.top/ai-tools/)
+[![GitHub stars](https://img.shields.io/github/stars/xutongbao/ai-tools?style=social)](https://github.com/xutongbao/ai-tools)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-在线体验：https://chat.xutongbao.top/ai-tools/
+> A collection of small, AI-powered developer tools — built in public, one tool at a time.
 
-## 特性
+**Website:** https://chat.xutongbao.top/ai-tools/  
+**GitHub:** https://github.com/xutongbao/ai-tools
 
-- 左侧树状菜单，支持分类折叠、搜索、收藏（localStorage 持久化）
-- 点击菜单，在右侧 iframe 打开对应工具页
-- 每个工具都是独立 HTML，可以直接双击运行，不依赖构建
-- 前端不使用 Vue / React，保持轻量
-- 后端 Node + Express，负责静态托管和工具清单 API
-- 开发 / 生产双环境、双分支
+## Features
 
-## 目录结构
+- English by default, switch to 中文; the language choice is remembered
+- Resizable sidebar; the width is remembered
+- Search and favorites (stored in localStorage)
+- Each tool is a standalone HTML page — you can double-click it to run
+- No frontend framework and no build step
+- Node + Express static server
 
-```
-ai-tools/
-├─ server/                 # Node + Express
-│  ├─ package.json
-│  └─ src/index.js         # 静态托管 + /api/tools + /api/health
-├─ web/                    # 前端（无框架）
-│  ├─ index.html           # 主框架：左菜单 + 右 iframe
-│  ├─ assets/
-│  │  ├─ app.js
-│  │  └─ style.css
-│  ├─ tools.js             # 工具注册表（菜单数据）
-│  └─ tools/
-│     └─ hello/
-│        ├─ index.html     # 可直接双击的独立工具页
-│        └─ README.md      # 工具介绍 + 在线地址（可发 CSDN）
-└─ package.json
-```
+## Structure
 
-## 快速开始
+    ai-tools/
+    ├─ server/                 # Node + Express
+    │  ├─ package.json
+    │  └─ src/index.js         # static hosting + /api/tools + /api/health
+    ├─ web/                    # frontend (no framework)
+    │  ├─ index.html           # shell: sidebar + iframe
+    │  ├─ assets/
+    │  │  ├─ app.js            # i18n, favorites, resizable sidebar
+    │  │  └─ style.css
+    │  ├─ tools.js             # tool registry
+    │  └─ tools/
+    │     └─ hello/
+    │        ├─ index.html     # standalone tool page
+    │        └─ README.md      # tool intro + public URL
+    └─ package.json
 
-```bash
-npm run install:server
-npm run dev
-```
+## Quick start
 
-打开 http://127.0.0.1:8787
+    npm run install:server
+    npm run dev
 
-也可以直接双击 `web/tools/hello/index.html` 查看工具页。
+Open http://127.0.0.1:8787.
 
-## 新增一个工具
+You can also open web/tools/hello/index.html directly in a browser.
 
-1. 新建 `web/tools/<tool-id>/index.html`
-2. 新建 `web/tools/<tool-id>/README.md`（功能 + 在线地址，模板见下）
-3. 在 `web/tools.js` 的对应分类里加一条：
+## Add a tool
 
-```js
-{ id: 'json-format', name: 'JSON 格式化', path: 'tools/json-format/index.html', desc: '格式化/压缩/校验 JSON', tags: ['json'] }
-```
+1. Create web/tools/<tool-id>/index.html
+2. Create web/tools/<tool-id>/README.md (features + public URL)
+3. Add an entry in web/tools.js:
 
-4. 刷新页面即可，无需构建。
+    { id: 'json-format', name: 'JSON 格式化', nameEn: 'JSON Formatter', path: 'tools/json-format/index.html', desc: '格式化、压缩、校验 JSON', descEn: 'Format, minify and validate JSON', tags: ['json'] }
 
-## 工具 README 模板
+4. Reload the page. No build step.
 
-每个工具都建议带一个 `README.md`，方便分发到 CSDN、掘金、公众号：
+## Using npm packages
 
-```md
-# 工具名称
+Each tool page should keep working when opened directly, so avoid bare module imports.
+Vendor the package into web/vendor/ and reference it with a relative path, or use a CDN
+for online-only pages.
 
-一句话介绍。
+    cd web
+    npm init -y
+    npm i dayjs
+    mkdir -p vendor/dayjs
+    cp node_modules/dayjs/dayjs.min.js vendor/dayjs/
 
-## 功能
-- ...
+Then in the tool HTML:
 
-## 在线地址
-https://chat.xutongbao.top/ai-tools/tools/<tool-id>/index.html
+    <script src="../../vendor/dayjs/dayjs.min.js"></script>
 
-## 使用说明
-...
-```
+## Deployment
 
-## 使用 npm 包
-
-前端没有构建步骤，工具页要能双击运行，推荐两种方式：
-
-1. 复制到 `web/vendor/`：
-
-```bash
-cd web
-npm init -y
-npm i dayjs
-mkdir -p vendor/dayjs
-cp node_modules/dayjs/dayjs.min.js vendor/dayjs/
-```
-
-然后在 HTML 里：`<script src="../../vendor/dayjs/dayjs.min.js"></script>`
-
-2. CDN（仅在线使用时）：
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
-```
-
-> 双击运行（file://）时不能用 `import "pkg"` 这种裸模块名，必须用相对路径或 CDN。
-
-## 部署
-
-| 环境 | 分支 | 地址 |
+| Environment | Branch | URL |
 | --- | --- | --- |
-| 生产 | `main` | https://chat.xutongbao.top/ai-tools/ |
+| Production | main | https://chat.xutongbao.top/ai-tools/ |
+| Development | dev | local / internal test only |
 
-开发环境仅在本地 / 内网验证，不对外暴露地址。
+## Contributing
 
-## API
-
-- `GET /api/health` → `{ ok: true, uptime }`
-- `GET /api/tools` → 工具注册表 JSON（读取 web/tools.js）
+See CONTRIBUTING.md. Issues and pull requests are welcome.
 
 ## License
 
-MIT
+MIT — see LICENSE.
