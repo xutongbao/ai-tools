@@ -26,9 +26,9 @@ window.AI_TOOLS = [
         id: 'deepseek-chat',
         name: 'DeepSeek 对话',
         nameEn: 'DeepSeek Chat',
-        path: 'tools/deepseek-chat/index.html',
-        desc: '单文件 DeepSeek 聊天工具，浏览器直连 API',
-        descEn: 'Single-file DeepSeek chat UI that calls the API directly',
+        path: 'tools/deepseek-chat/app/dist/index.html',
+        desc: '完整版 DeepSeek 聊天：Markdown、KaTeX、Mermaid、历史、附件、主题',
+        descEn: 'Full DeepSeek chat app with Markdown, KaTeX, Mermaid, history, attachments and themes',
         tags: ['ai', 'chat', 'deepseek']
       }
     ]
