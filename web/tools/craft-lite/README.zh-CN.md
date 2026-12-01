@@ -25,7 +25,7 @@
 ## 检查与对比
 
 1. 输入目标 URL，点「检查目标」
-2. 后端用 Playwright（Edge）打开页面，截图并提取标题、文本、颜色、字体
+2. 后端用 Playwright Chromium（Edge 仅兜底）打开页面，截图并提取标题、文本、颜色、字体
 3. 生成时把检查摘要作为参考
 4. 生成后后端渲染 HTML 并截图
 5. 页面并排显示目标截图和生成截图，以及实时 iframe 预览
@@ -56,8 +56,13 @@
 
 ## 依赖
 
-- Node 服务端安装 playwright-core
-- 需要本机安装 Microsoft Edge（作为浏览器通道）
+- Node 服务端安装 playwright
+- 为服务账户安装 Playwright 自带 Chromium：
+
+    set PLAYWRIGHT_BROWSERS_PATH=C:\ProgramData\ms-playwright
+    npx playwright install chromium
+
+- Microsoft Edge 仅作为兜底
 - 前端无构建
 
 ## 范围

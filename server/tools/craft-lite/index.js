@@ -1,7 +1,8 @@
 const express = require('express');
 const dns = require('dns').promises;
 const net = require('net');
-const { chromium } = require('playwright-core');
+process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || 'C:\\ProgramData\\ms-playwright';
+const { chromium } = require('playwright');
 const router = express.Router();
 
 const DEFAULT_BASE = 'https://api.deepseek.com';
@@ -80,7 +81,16 @@ function extractHtml(text) {
 }
 
 async function withBrowser(fn) {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  let browser;
+  try {
+    browser = await chromium.launch({
+      headless: true,
+      timeout: 25000,
+      args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage']
+    });
+  } catch (e) {
+    browser = await chromium.launch({ channel: 'msedge', headless: true, timeout: 20000 });
+  }
   try { return await fn(browser); } finally { await browser.close(); }
 }
 

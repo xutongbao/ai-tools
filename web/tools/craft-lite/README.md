@@ -25,7 +25,7 @@ A single-page AI generator: describe a page, DeepSeek writes one runnable HTML f
 ## Inspect and compare
 
 1. Enter a target URL and click Inspect target.
-2. The backend opens the URL with Playwright (Edge), captures a screenshot and extracts title, text, colors and font styles.
+2. The backend opens the URL with Playwright Chromium (Edge is only a fallback), captures a screenshot and extracts title, text, colors and font styles.
 3. Generate uses that inspection summary as evidence.
 4. After generation the backend renders the HTML and captures a screenshot.
 5. The UI shows target and generated screenshots side by side, plus the live iframe preview.
@@ -56,8 +56,13 @@ Do not enable this in production.
 
 ## Requirements
 
-- Node server with playwright-core
-- Microsoft Edge installed (used as the browser channel)
+- Node server with playwright
+- Playwright bundled Chromium installed for the service:
+
+    set PLAYWRIGHT_BROWSERS_PATH=C:\ProgramData\ms-playwright
+    npx playwright install chromium
+
+- Microsoft Edge is only a fallback
 - No build step for the frontend
 
 ## Scope
