@@ -1,5 +1,7 @@
 # AI Tools
 
+**English** | [简体中文](README.zh-CN.md)
+
 [![Website](https://img.shields.io/badge/website-online-brightgreen)](https://chat.xutongbao.top/ai-tools/)
 [![GitHub stars](https://img.shields.io/github/stars/xutongbao/ai-tools?style=social)](https://github.com/xutongbao/ai-tools)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)

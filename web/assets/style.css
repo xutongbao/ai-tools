@@ -175,17 +175,46 @@ body.collapsed .sidebar { margin-left: calc(-1 * var(--sidebar-w)); }
 
 .icon-btn:hover { background: var(--hover); }
 
+.lang-btn {
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lang-btn:hover { background: var(--hover); }
+
 .resizer {
-  width: 6px;
-  flex: 0 0 6px;
+  width: 10px;
+  flex: 0 0 10px;
+  margin-left: -5px;
   cursor: col-resize;
   background: transparent;
   position: relative;
-  z-index: 5;
+  z-index: 20;
+  touch-action: none;
 }
 
-.resizer:hover, body.resizing .resizer { background: var(--accent-soft); }
+.resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background .12s ease;
+}
+
+.resizer:hover::after, body.resizing .resizer::after { background: var(--accent); }
 body.resizing { cursor: col-resize; user-select: none; }
+body.resizing #frame { pointer-events: none; }
+body.resizing .sidebar { transition: none; }
 body.collapsed .resizer { display: none; }
 
 .main {

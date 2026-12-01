@@ -279,26 +279,42 @@
   if (typeof savedWidth !== 'number' || savedWidth < 200 || savedWidth > 480) savedWidth = 280;
   applyWidth(savedWidth);
 
-  resizerEl.addEventListener('mousedown', function (e) {
+  var rafId = 0;
+  var pendingWidth = 0;
+
+  function flushWidth() {
+    rafId = 0;
+    applyWidth(pendingWidth);
+  }
+
+  resizerEl.addEventListener('pointerdown', function (e) {
     e.preventDefault();
+    if (resizerEl.setPointerCapture) {
+      try { resizerEl.setPointerCapture(e.pointerId); } catch (err) {}
+    }
     var startX = e.clientX;
     var startW = sidebarEl.getBoundingClientRect().width;
     document.body.classList.add('resizing');
 
     function onMove(ev) {
       var w = Math.max(200, Math.min(480, startW + ev.clientX - startX));
-      applyWidth(w);
+      pendingWidth = w;
+      if (!rafId) rafId = requestAnimationFrame(flushWidth);
     }
 
     function onUp() {
       document.body.classList.remove('resizing');
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      applyWidth(pendingWidth || sidebarEl.getBoundingClientRect().width);
       saveJSON(WIDTH_KEY, Math.round(sidebarEl.getBoundingClientRect().width));
+      resizerEl.removeEventListener('pointermove', onMove);
+      resizerEl.removeEventListener('pointerup', onUp);
+      resizerEl.removeEventListener('pointercancel', onUp);
     }
 
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
+    resizerEl.addEventListener('pointermove', onMove);
+    resizerEl.addEventListener('pointerup', onUp);
+    resizerEl.addEventListener('pointercancel', onUp);
   });
 
   searchEl.addEventListener('input', function () {
