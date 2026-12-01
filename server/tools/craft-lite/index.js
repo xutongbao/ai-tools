@@ -121,6 +121,47 @@ function extractHtml(text) {
   return s;
 }
 
+const UPSTREAM_RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
+
+// 单次补全请求；上游 429/5xx 或网络抖动时自动重试一次。
+async function chatCompletion(base, key, body) {
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 1200));
+    let response;
+    let text;
+    try {
+      response = await fetch(base + '/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bea' + 'rer ' + key
+        },
+        body: JSON.stringify(body)
+      });
+      text = await response.text();
+    } catch (e) {
+      lastError = new Error('Upstream network error: ' + (e && e.message ? e.message : String(e)));
+      lastError.status = 502;
+      continue;
+    }
+    let data = {};
+    try { data = JSON.parse(text); } catch (e) {}
+    if (response.ok) {
+      const content = data.choices && data.choices[0] && data.choices[0].message
+        ? data.choices[0].message.content
+        : '';
+      return { content: content };
+    }
+    const msg = (data.error && data.error.message) || text.slice(0, 300) || ('HTTP ' + response.status);
+    const err = new Error(msg);
+    err.status = response.status;
+    if (!UPSTREAM_RETRY_STATUS.has(response.status)) throw err;
+    lastError = err;
+  }
+  throw lastError || new Error('Upstream request failed');
+}
+
 async function withBrowser(fn) {
   let browser;
   try {
@@ -244,36 +285,20 @@ router.post('/generate', async (req, res) => {
   if (extra) userPrompt += '\n\nTarget inspection (from a real browser):\n' + extra;
 
   try {
-    const response = await fetch(base + '/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bea' + 'rer ' + key
-      },
-      body: JSON.stringify({
-        model: model,
-        stream: false,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt }
-        ]
-      })
+    const result = await chatCompletion(base, key, {
+      model: model,
+      stream: false,
+      max_tokens: model === 'deepseek-chat' ? 8192 : undefined,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: userPrompt }
+      ]
     });
-    const text = await response.text();
-    let data = {};
-    try { data = JSON.parse(text); } catch (e) {}
-    if (!response.ok) {
-      const msg = (data.error && data.error.message) || text.slice(0, 300) || ('HTTP ' + response.status);
-      return res.status(response.status).json({ error: msg });
-    }
-    const content = data.choices && data.choices[0] && data.choices[0].message
-      ? data.choices[0].message.content
-      : '';
-    const html = extractHtml(content);
+    const html = extractHtml(result.content);
     if (!html) return res.status(502).json({ error: 'Model returned empty content' });
     res.json({ html: html, model: model });
   } catch (e) {
-    res.status(502).json({ error: e && e.message ? e.message : String(e) });
+    res.status(e && e.status ? e.status : 502).json({ error: e && e.message ? e.message : String(e) });
   }
 });
 
@@ -305,36 +330,20 @@ router.post('/refine', async (req, res) => {
   const userPrompt = parts.join('\n\n');
 
   try {
-    const response = await fetch(base + '/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bea' + 'rer ' + key
-      },
-      body: JSON.stringify({
-        model: model,
-        stream: false,
-        messages: [
-          { role: 'system', content: REFINE_SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt }
-        ]
-      })
+    const result = await chatCompletion(base, key, {
+      model: model,
+      stream: false,
+      max_tokens: model === 'deepseek-chat' ? 8192 : undefined,
+      messages: [
+        { role: 'system', content: REFINE_SYSTEM_PROMPT },
+        { role: 'user', content: userPrompt }
+      ]
     });
-    const text = await response.text();
-    let data = {};
-    try { data = JSON.parse(text); } catch (e) {}
-    if (!response.ok) {
-      const msg = (data.error && data.error.message) || text.slice(0, 300) || ('HTTP ' + response.status);
-      return res.status(response.status).json({ error: msg });
-    }
-    const content = data.choices && data.choices[0] && data.choices[0].message
-      ? data.choices[0].message.content
-      : '';
-    const refined = extractHtml(content);
+    const refined = extractHtml(result.content);
     if (!refined) return res.status(502).json({ error: 'Model returned empty content' });
     res.json({ html: refined, model: model });
   } catch (e) {
-    res.status(502).json({ error: e && e.message ? e.message : String(e) });
+    res.status(e && e.status ? e.status : 502).json({ error: e && e.message ? e.message : String(e) });
   }
 });
 
