@@ -1,6 +1,6 @@
 # DeepSeek Chat
 
-单 HTML 的 DeepSeek 聊天工具，默认流式输出，多会话，本地保存，Markdown 渲染。
+单 HTML 的 DeepSeek 聊天工具，默认流式输出，多会话，本地保存，Markdown 渲染，中英切换。
 
 ## 功能
 
@@ -8,6 +8,8 @@
 - 多会话：新建、切换、删除
 - 聊天记录保存到浏览器 localStorage（最多 30 个会话）
 - Markdown 渲染：代码块、表格、链接、列表
+- 中英文切换，语言选择会记住
+- GitHub 风格配色：绿色主按钮、蓝色链接、GitHub 边框/底色
 - 支持 deepseek-chat / deepseek-reasoner
 - API Key 保存在 localStorage
 - Enter 发送，Shift+Enter 换行
@@ -15,10 +17,17 @@
 
 ## 依赖
 
-- marked 12.0.2
-- DOMPurify 3.0.11
+依赖都放在本工具自己的目录里，不存在全局 vendor：
 
-文件放在 web/vendor/marked/ 和 web/vendor/dompurify/，通过 <script> 引入，不需要编译。
+    web/tools/deepseek-chat/vendor/marked.min.js
+    web/tools/deepseek-chat/vendor/purify.min.js
+
+页面中通过相对路径引入：
+
+    <script src="vendor/marked.min.js"></script>
+    <script src="vendor/purify.min.js"></script>
+
+不需要 package.json，不需要编译。
 
 ## 在线地址
 
@@ -28,8 +37,8 @@ https://chat.xutongbao.top/ai-tools/tools/deepseek-chat/index.html
 
 1. 打开页面
 2. 填入 DeepSeek API Key（platform.deepseek.com 获取）
-3. 选择模型，点 Save
-4. 输入消息，点 Send
+3. 选择模型，点 Save / 保存
+4. 输入消息，点 Send / 发送
 
 ## 说明
 

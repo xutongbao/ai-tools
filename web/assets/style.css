@@ -1,12 +1,13 @@
 :root {
-  --bg: #f6f7f9;
+  --bg: #f6f8fa;
   --panel: #ffffff;
-  --ink: #1d2129;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --accent: #4f46e5;
-  --accent-soft: #eef2ff;
-  --hover: #f3f4f6;
+  --ink: #24292f;
+  --muted: #57606a;
+  --line: #d0d7de;
+  --accent: #0969da;
+  --accent-soft: #ddf4ff;
+  --hover: #f6f8fa;
+  --green: #1f883d;
   --sidebar-w: 280px;
 }
 
@@ -55,7 +56,7 @@ body.collapsed .sidebar { margin-left: calc(-1 * var(--sidebar-w)); }
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: var(--accent);
+  background: var(--green);
   color: #fff;
   display: grid;
   place-items: center;

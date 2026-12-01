@@ -6,14 +6,16 @@
 <title>DeepSeek Chat</title>
 <style>
   :root {
-    --bg: #f6f7f9;
+    --bg: #f6f8fa;
     --panel: #ffffff;
-    --ink: #1d2129;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --accent: #4f46e5;
-    --accent-soft: #eef2ff;
-    --code: #f3f4f6;
+    --ink: #24292f;
+    --muted: #57606a;
+    --line: #d0d7de;
+    --accent: #0969da;
+    --accent-soft: #ddf4ff;
+    --green: #1f883d;
+    --green-hover: #1a7f37;
+    --code: #f6f8fa;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -45,14 +47,14 @@
   .new-chat {
     margin: 0 10px 8px;
     height: 34px;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--green);
     border-radius: 8px;
-    background: var(--accent);
+    background: var(--green);
     color: #fff;
     font-size: 12px;
     cursor: pointer;
   }
-  .new-chat:hover { opacity: .92; }
+  .new-chat:hover { background: var(--green-hover); border-color: var(--green-hover); }
   .sessions {
     flex: 1;
     overflow: auto;
@@ -67,7 +69,7 @@
     cursor: pointer;
     color: var(--ink);
   }
-  .session:hover { background: #f3f4f6; }
+  .session:hover { background: #f6f8fa; }
   .session.active { background: var(--accent-soft); }
   .session-title {
     flex: 1;
@@ -99,7 +101,7 @@
   .top {
     padding: 10px 14px;
     border-bottom: 1px solid var(--line);
-    background: #fafbfc;
+    background: #f6f8fa;
   }
   .settings {
     display: flex;
@@ -135,14 +137,29 @@
     font-size: 12px;
     cursor: pointer;
   }
-  .settings button:hover, .composer button:hover { background: #f3f4f6; }
+  .settings button:hover, .composer button:hover { background: #f6f8fa; }
   .settings button.primary, .composer button.primary {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--green);
+    border-color: var(--green);
     color: #fff;
   }
+  .settings button.primary:hover, .composer button.primary:hover {
+    background: var(--green-hover);
+    border-color: var(--green-hover);
+  }
   .settings button:disabled, .composer button:disabled { opacity: .5; cursor: not-allowed; }
-  #saved { font-size: 11px; color: #16a34a; min-width: 38px; }
+  #saved { font-size: 11px; color: var(--green); min-width: 38px; }
+  .lang-btn {
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .lang-btn:hover { background: #f6f8fa; }
 
   .messages {
     flex: 1;
@@ -169,7 +186,7 @@
     word-break: break-word;
     overflow-wrap: anywhere;
   }
-  .msg.user .bubble { background: var(--accent-soft); border-color: #dbe3ff; }
+  .msg.user .bubble { background: var(--accent-soft); border-color: #54aeff66; }
   .msg.assistant .bubble { background: #fbfbfc; }
   .bubble.markdown { white-space: normal; }
   .bubble.markdown p { margin: 0 0 8px; }
@@ -244,8 +261,8 @@
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand">DeepSeek Chat<small>single-page demo</small></div>
-    <button class="new-chat" id="newChat">+ New chat</button>
+    <div class="brand">DeepSeek Chat<small data-i18n="subtitle">single-page demo</small></div>
+    <button class="new-chat" id="newChat" data-i18n="newChat">+ New chat</button>
     <div class="sessions" id="sessions"></div>
   </aside>
 
@@ -253,17 +270,18 @@
     <header class="top">
       <div class="settings">
         <label>
-          API Key
+          <span data-i18n="apiKey">API Key</span>
           <input id="key" type="password" autocomplete="off" placeholder="sk-...">
         </label>
         <label>
-          Model
+          <span data-i18n="model">Model</span>
           <select id="model">
             <option value="deepseek-chat">deepseek-chat</option>
             <option value="deepseek-reasoner">deepseek-reasoner</option>
           </select>
         </label>
-        <button id="save" class="primary">Save</button>
+        <button id="save" class="primary" data-i18n="save">Save</button>
+        <button id="langBtn" class="lang-btn">中文</button>
         <span id="saved"></span>
       </div>
     </header>
@@ -272,20 +290,21 @@
 
     <footer class="composer">
       <textarea id="input" rows="1" placeholder="Message DeepSeek…"></textarea>
-      <button id="send" class="primary">Send</button>
-      <button id="stop" hidden>Stop</button>
+      <button id="send" class="primary" data-i18n="send">Send</button>
+      <button id="stop" hidden data-i18n="stop">Stop</button>
     </footer>
   </main>
 </div>
 
-<script src="../../vendor/marked/marked.min.js"></script>
-<script src="../../vendor/dompurify/purify.min.js"></script>
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
 <script>
 (function () {
   var KEY_STORE = 'deepseek-simple:key';
   var MODEL_STORE = 'deepseek-simple:model';
   var SESSION_STORE = 'deepseek-chat:v2:sessions';
   var ACTIVE_STORE = 'deepseek-chat:v2:active';
+  var LANG_STORE = 'deepseek-simple:lang';
 
   var keyEl = document.getElementById('key');
   var modelEl = document.getElementById('model');
@@ -297,6 +316,7 @@
   var sendBtn = document.getElementById('send');
   var stopBtn = document.getElementById('stop');
   var newChatBtn = document.getElementById('newChat');
+  var langBtn = document.getElementById('langBtn');
 
   var apiKey = localStorage.getItem(KEY_STORE) || '';
   var model = localStorage.getItem(MODEL_STORE) || 'deepseek-chat';
@@ -305,6 +325,59 @@
   var busy = false;
   var controller = null;
   var savedTimer = 0;
+
+  var lang = localStorage.getItem(LANG_STORE) || 'en';
+  var I18N = {
+    en: {
+      subtitle: 'single-page demo',
+      newChat: '+ New chat',
+      untitled: 'New chat',
+      apiKey: 'API Key',
+      model: 'Model',
+      save: 'Save',
+      send: 'Send',
+      stop: 'Stop',
+      placeholder: 'Message DeepSeek…',
+      emptyTitle: 'Start a conversation',
+      emptyHint: 'Enter your API key above, save, then send a message.',
+      you: 'You',
+      assistant: 'DeepSeek',
+      thinking: 'Thinking',
+      deleteChat: 'Delete chat',
+      saved: 'Saved',
+      storageFull: 'Storage full',
+      stopped: '(stopped)',
+      emptyReply: '(empty reply)',
+      error: 'Error'
+    },
+    zh: {
+      subtitle: '单页演示',
+      newChat: '+ 新建对话',
+      untitled: '新建对话',
+      apiKey: 'API Key',
+      model: '模型',
+      save: '保存',
+      send: '发送',
+      stop: '停止',
+      placeholder: '给 DeepSeek 发消息…',
+      emptyTitle: '开始对话',
+      emptyHint: '在上方填入 API Key 并保存，然后发送消息。',
+      you: '你',
+      assistant: 'DeepSeek',
+      thinking: '思考过程',
+      deleteChat: '删除对话',
+      saved: '已保存',
+      storageFull: '存储空间已满',
+      stopped: '（已停止）',
+      emptyReply: '（空回复）',
+      error: '错误'
+    }
+  };
+
+  function t(k) {
+    var d = I18N[lang] || I18N.en;
+    return d[k] != null ? d[k] : I18N.en[k];
+  }
 
   keyEl.value = apiKey;
   modelEl.value = model;
@@ -327,12 +400,12 @@
       localStorage.setItem(SESSION_STORE, JSON.stringify(sessions));
       localStorage.setItem(ACTIVE_STORE, activeId || '');
     } catch (e) {
-      flashSaved('Storage full');
+      flashSaved(t('storageFull'));
     }
   }
 
   function flashSaved(text) {
-    savedEl.textContent = text || 'Saved';
+    savedEl.textContent = text || t('saved');
     if (savedTimer) clearTimeout(savedTimer);
     savedTimer = setTimeout(function () { savedEl.textContent = ''; }, 1500);
   }
@@ -342,7 +415,7 @@
     model = modelEl.value;
     localStorage.setItem(KEY_STORE, apiKey);
     localStorage.setItem(MODEL_STORE, model);
-    flashSaved('Saved');
+    flashSaved(t('saved'));
   }
 
   function now() { return Date.now(); }
@@ -408,16 +481,17 @@
     sessions.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }).forEach(function (s) {
       var row = document.createElement('div');
       row.className = 'session' + (s.id === activeId ? ' active' : '');
-      row.title = s.title || 'New chat';
+      var displayTitle = s.title === 'New chat' ? t('untitled') : (s.title || t('untitled'));
+      row.title = displayTitle;
       row.addEventListener('click', function () { selectSession(s.id); });
 
       var title = document.createElement('div');
       title.className = 'session-title';
-      title.textContent = s.title || 'New chat';
+      title.textContent = displayTitle;
 
       var del = document.createElement('button');
       del.className = 'session-del';
-      del.title = 'Delete chat';
+      del.title = t('deleteChat');
       del.textContent = '×';
       del.addEventListener('click', function (e) { deleteSession(s.id, e); });
 
@@ -456,7 +530,7 @@
 
     var label = document.createElement('div');
     label.className = 'role';
-    label.textContent = role === 'user' ? 'You' : 'DeepSeek';
+    label.textContent = role === 'user' ? t('you') : t('assistant');
 
     var bubble = document.createElement('div');
     bubble.className = 'bubble' + (role === 'assistant' ? ' markdown' : '');
@@ -466,7 +540,7 @@
         var details = document.createElement('details');
         details.className = 'thinking';
         var summary = document.createElement('summary');
-        summary.textContent = 'Thinking';
+        summary.textContent = t('thinking');
         var body = document.createElement('div');
         body.className = 'thinking-body';
         body.textContent = reasoning;
@@ -492,7 +566,9 @@
     if (!s || !s.messages.length) {
       var empty = document.createElement('div');
       empty.className = 'empty';
-      empty.innerHTML = '<h1>Start a conversation</h1><p>Enter your API key above, save, then send a message.</p>';
+      empty.innerHTML = '<h1></h1><p></p>';
+      empty.querySelector('h1').textContent = t('emptyTitle');
+      empty.querySelector('p').textContent = t('emptyHint');
       messagesEl.appendChild(empty);
       return;
     }
@@ -629,7 +705,7 @@
       }
 
       if (bubble._timer) { clearTimeout(bubble._timer); bubble._timer = 0; }
-      if (!assistantMsg.content) assistantMsg.content = '(empty reply)';
+      if (!assistantMsg.content) assistantMsg.content = t('emptyReply');
       bubble.innerHTML = renderMarkdown(assistantMsg.content);
       if (assistantMsg.reasoning) {
         var details = document.createElement('details');
@@ -645,9 +721,9 @@
     } catch (e) {
       if (bubble._timer) { clearTimeout(bubble._timer); bubble._timer = 0; }
       if (e && e.name === 'AbortError') {
-        if (!assistantMsg.content) assistantMsg.content = '(stopped)';
+        if (!assistantMsg.content) assistantMsg.content = t('stopped');
       } else {
-        assistantMsg.content = 'Error: ' + (e && e.message ? e.message : String(e));
+        assistantMsg.content = t('error') + ': ' + (e && e.message ? e.message : String(e));
       }
       bubble.innerHTML = renderMarkdown(assistantMsg.content);
       session.updatedAt = now();
@@ -660,6 +736,28 @@
       scrollBottom();
     }
   }
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      nodes[i].textContent = t(k);
+    }
+    inputEl.placeholder = t('placeholder');
+    langBtn.textContent = lang === 'en' ? '中文' : 'EN';
+    langBtn.title = lang === 'en' ? 'Switch to Chinese' : 'Switch to English';
+    if (!busy) {
+      renderSessions();
+      renderMessages();
+    }
+  }
+
+  langBtn.addEventListener('click', function () {
+    lang = lang === 'en' ? 'zh' : 'en';
+    localStorage.setItem(LANG_STORE, lang);
+    applyLang();
+  });
 
   saveBtn.addEventListener('click', saveSettings);
   modelEl.addEventListener('change', saveSettings);
@@ -686,6 +784,7 @@
     renderSessions();
     renderMessages();
   }
+  applyLang();
 })();
 </script>
 </body>
