@@ -1,6 +1,24 @@
+# Dependencies
 node_modules/
-dist/
+.pnpm-store/
+
+# Build output (root only; tool builds may be committed for deployment)
+/dist/
+/build/
+.cache/
+.rspack/
+*.tsbuildinfo
+
+# Environment
 .env
 .env.*
+!.env.example
+
+# Logs and OS/editor files
 *.log
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+coverage/
+tmp/
