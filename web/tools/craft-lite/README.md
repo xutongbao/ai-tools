@@ -9,7 +9,9 @@ A single-page AI generator: describe a page, DeepSeek writes one runnable HTML f
 - Describe a page and generate one complete HTML file
 - Inspect a target URL with a real browser (screenshot + DOM text + styles)
 - Feed the inspection summary into the generation prompt
-- Render the generated HTML and capture a screenshot for comparison
+- Render the generated HTML and capture a screenshot plus page metrics for comparison
+- Show a text/element diff between target and generated page
+- Refine the current page with one click, using target evidence, generated evidence and optional notes
 - Sandboxed iframe preview
 - Download or copy the generated HTML
 - Mode A: key stays in the browser and calls the API directly
@@ -28,7 +30,8 @@ A single-page AI generator: describe a page, DeepSeek writes one runnable HTML f
 2. The backend opens the URL with Playwright Chromium (Edge is only a fallback), captures a screenshot and extracts title, text, colors and font styles.
 3. Generate uses that inspection summary as evidence.
 4. After generation the backend renders the HTML and captures a screenshot.
-5. The UI shows target and generated screenshots side by side, plus the live iframe preview.
+5. The UI shows target and generated screenshots side by side, a diff bar (text overlap, element counts, title), plus the live iframe preview.
+6. Refine sends the current HTML, both evidence sets, the diff and optional refinement notes back to the model, then re-renders the improved page.
 
 Local testing of localhost URLs:
 
@@ -43,6 +46,19 @@ Do not enable this in production.
 
     POST /api/tools/craft-lite/render
     { "html": "<!doctype html>..." }
+
+    POST /api/tools/craft-lite/refine
+    {
+      "html": "<!doctype html>...",
+      "prompt": "original description",
+      "feedback": "optional refinement notes",
+      "diff": "observed differences",
+      "key": "sk-...",
+      "model": "deepseek-chat",
+      "apiBase": "https://api.deepseek.com",
+      "inspection": { "title": "..." },
+      "metrics": { "title": "...", "links": 1 }
+    }
 
     POST /api/tools/craft-lite/generate
     {

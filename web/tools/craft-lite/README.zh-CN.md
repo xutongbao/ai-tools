@@ -9,7 +9,9 @@
 - 描述页面，生成一个完整 HTML
 - 用真实浏览器检查目标 URL（截图 + DOM 文本 + 样式）
 - 把检查摘要带进生成提示词
-- 渲染生成的 HTML 并截图对比
+- 渲染生成的 HTML 并截图，同时提取页面指标用于对比
+- 显示目标页与生成页的文本/元素差异条
+- 一键「改进」：带入目标证据、生成页证据和可选备注重新生成
 - sandbox iframe 预览
 - 下载或复制生成的 HTML
 - 模式 A：Key 留在浏览器，直接请求 API
@@ -28,7 +30,8 @@
 2. 后端用 Playwright Chromium（Edge 仅兜底）打开页面，截图并提取标题、文本、颜色、字体
 3. 生成时把检查摘要作为参考
 4. 生成后后端渲染 HTML 并截图
-5. 页面并排显示目标截图和生成截图，以及实时 iframe 预览
+5. 页面并排显示目标截图和生成截图、差异条（文本重合度、元素数量、标题），以及实时 iframe 预览
+6. 「改进」会把当前 HTML、两组证据、差异和备注发回模型，再渲染改进后的页面
 
 本地测试 localhost：
 
@@ -43,6 +46,19 @@
 
     POST /api/tools/craft-lite/render
     { "html": "<!doctype html>..." }
+
+    POST /api/tools/craft-lite/refine
+    {
+      "html": "<!doctype html>...",
+      "prompt": "原始描述",
+      "feedback": "可选的改进备注",
+      "diff": "观察到的差异",
+      "key": "sk-...",
+      "model": "deepseek-chat",
+      "apiBase": "https://api.deepseek.com",
+      "inspection": { "title": "..." },
+      "metrics": { "title": "...", "links": 1 }
+    }
 
     POST /api/tools/craft-lite/generate
     {

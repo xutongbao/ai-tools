@@ -21,6 +21,47 @@ const SYSTEM_PROMPT = [
   'You cannot browse the reference URL yourself; treat it as context only.'
 ].join('\n');
 
+const REFINE_SYSTEM_PROMPT = [
+  'You are a senior front-end engineer doing a refinement pass on an existing single-file HTML page.',
+  'You receive the current HTML, evidence collected from the target page in a real browser, evidence collected from the current generated page, and optional reviewer notes.',
+  'Return the FULL updated HTML document. Not a diff, not an explanation, not a code fence.',
+  'Use inline CSS and JavaScript only. No external assets, no CDN, no build step.',
+  'Start with <!doctype html>. Keep it responsive, accessible and visually clean.',
+  'Preserve what already works and change only what improves the match with the target and the reviewer notes.',
+  'Do not include API keys, tokens or secrets in the page.'
+].join('\n');
+
+// Runs inside the page context; must stay self-contained (serialized by Playwright).
+function pageMetrics() {
+  const norm = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+  const body = document.body;
+  const root = document.documentElement;
+  const text = norm(body && body.innerText) ||
+    norm(root && root.innerText) ||
+    norm(body && body.textContent) ||
+    norm(root && root.textContent);
+  const style = (el) => {
+    if (!el) return null;
+    const s = getComputedStyle(el);
+    return { color: s.color, background: s.backgroundColor, font: s.fontFamily, fontSize: s.fontSize };
+  };
+  const heading = document.querySelector('h1') || document.querySelector('h2');
+  const button = document.querySelector('button, [role="button"], a.button, .button');
+  return {
+    title: norm(document.title),
+    text: text.slice(0, 8000),
+    bodyStyle: style(body),
+    headingStyle: style(heading),
+    buttonStyle: style(button),
+    links: document.querySelectorAll('a').length,
+    images: document.querySelectorAll('img').length,
+    buttons: document.querySelectorAll('button, [role="button"]').length,
+    headings: document.querySelectorAll('h1, h2, h3').length,
+    sections: document.querySelectorAll('section, header, footer, main, nav, aside').length,
+    lang: (root && root.lang) || ''
+  };
+}
+
 function isPrivateIp(ip) {
   if (net.isIPv4(ip)) {
     const p = ip.split('.').map(Number);
@@ -115,26 +156,7 @@ async function inspectUrl(raw) {
     const page = await context.newPage();
     await page.goto(u.href, { waitUntil: 'domcontentloaded', timeout: 20000 });
     await page.waitForTimeout(800);
-    const info = await page.evaluate(() => {
-      const text = (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').trim();
-      const style = (el) => {
-        if (!el) return null;
-        const s = getComputedStyle(el);
-        return { color: s.color, background: s.backgroundColor, font: s.fontFamily, fontSize: s.fontSize };
-      };
-      const h = document.querySelector('h1') || document.querySelector('h2');
-      const btn = document.querySelector('button, [role="button"], a.button, .button');
-      return {
-        title: document.title,
-        text: text.slice(0, 8000),
-        bodyStyle: style(document.body),
-        headingStyle: style(h),
-        buttonStyle: style(btn),
-        links: document.querySelectorAll('a').length,
-        images: document.querySelectorAll('img').length,
-        buttons: document.querySelectorAll('button').length
-      };
-    });
+    const info = await page.evaluate(pageMetrics);
     const shot = await page.screenshot({ type: 'jpeg', quality: 60, fullPage: false });
     return Object.assign({}, info, {
       url: page.url(),
@@ -154,8 +176,12 @@ async function renderHtml(html) {
     const page = await context.newPage();
     await page.setContent(html, { waitUntil: 'load', timeout: 15000 });
     await page.waitForTimeout(300);
+    const metrics = await page.evaluate(pageMetrics);
     const shot = await page.screenshot({ type: 'jpeg', quality: 60, fullPage: false });
-    return 'data:image/jpeg;base64,' + shot.toString('base64');
+    return {
+      screenshot: 'data:image/jpeg;base64,' + shot.toString('base64'),
+      metrics: metrics
+    };
   });
 }
 
@@ -192,8 +218,8 @@ router.post('/render', async (req, res) => {
   if (!html.trim()) return res.status(400).json({ error: 'html is required' });
   if (html.length > MAX_HTML) return res.status(413).json({ error: 'html is too large' });
   try {
-    const screenshot = await renderHtml(html);
-    res.json({ screenshot: screenshot });
+    const rendered = await renderHtml(html);
+    res.json({ screenshot: rendered.screenshot, metrics: rendered.metrics });
   } catch (e) {
     res.status(500).json({ error: e && e.message ? e.message : String(e) });
   }
@@ -246,6 +272,67 @@ router.post('/generate', async (req, res) => {
     const html = extractHtml(content);
     if (!html) return res.status(502).json({ error: 'Model returned empty content' });
     res.json({ html: html, model: model });
+  } catch (e) {
+    res.status(502).json({ error: e && e.message ? e.message : String(e) });
+  }
+});
+
+router.post('/refine', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const body = req.body || {};
+  const html = typeof body.html === 'string' ? body.html : '';
+  const key = typeof body.key === 'string' ? body.key.trim() : '';
+  const model = body.model === 'deepseek-reasoner' ? 'deepseek-reasoner' : 'deepseek-chat';
+
+  if (!html.trim()) return res.status(400).json({ error: 'html is required' });
+  if (html.length > MAX_HTML) return res.status(413).json({ error: 'html is too large' });
+  if (!key) return res.status(400).json({ error: 'key is required' });
+
+  let base;
+  try { base = safeBase(body.apiBase); } catch (e) { return res.status(400).json({ error: e.message }); }
+
+  const parts = [];
+  if (body.prompt) parts.push('Original description:\n' + String(body.prompt).slice(0, 4000));
+  if (body.url) parts.push('Reference URL (context only): ' + String(body.url));
+  if (body.feedback) parts.push('Reviewer notes for this refinement:\n' + String(body.feedback).slice(0, 2000));
+  const target = inspectionText(body.inspection);
+  if (target) parts.push('Target page evidence (real browser):\n' + target);
+  const currentMetrics = inspectionText(body.metrics);
+  if (currentMetrics) parts.push('Current generated page evidence (real browser):\n' + currentMetrics);
+  if (body.diff) parts.push('Observed differences vs target:\n' + String(body.diff).slice(0, 2000));
+  parts.push('Current HTML document:\n' + html);
+  parts.push('Return the improved complete HTML document now.');
+  const userPrompt = parts.join('\n\n');
+
+  try {
+    const response = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bea' + 'rer ' + key
+      },
+      body: JSON.stringify({
+        model: model,
+        stream: false,
+        messages: [
+          { role: 'system', content: REFINE_SYSTEM_PROMPT },
+          { role: 'user', content: userPrompt }
+        ]
+      })
+    });
+    const text = await response.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (e) {}
+    if (!response.ok) {
+      const msg = (data.error && data.error.message) || text.slice(0, 300) || ('HTTP ' + response.status);
+      return res.status(response.status).json({ error: msg });
+    }
+    const content = data.choices && data.choices[0] && data.choices[0].message
+      ? data.choices[0].message.content
+      : '';
+    const refined = extractHtml(content);
+    if (!refined) return res.status(502).json({ error: 'Model returned empty content' });
+    res.json({ html: refined, model: model });
   } catch (e) {
     res.status(502).json({ error: e && e.message ? e.message : String(e) });
   }

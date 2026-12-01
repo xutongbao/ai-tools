@@ -82,6 +82,7 @@
   }
   input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   textarea { min-height: 110px; resize: vertical; }
+  textarea.notes { min-height: 62px; font-size: 12px; }
   .row { display: flex; gap: 8px; }
   .row label { flex: 1; }
   .note {
@@ -158,6 +159,17 @@
     background: #fff;
   }
   .shots figcaption { font-size: 11px; color: var(--muted); }
+  .diff {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--code);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .preview-body { flex: 1; position: relative; min-height: 0; }
   #frame { width: 100%; height: 100%; border: 0; background: #fff; }
   .empty {
@@ -235,8 +247,14 @@
 
       <p class="note" id="modeNote"></p>
 
+      <label>
+        <span data-i18n="refineNotes">Refinement notes (optional)</span>
+        <textarea id="refineNotes" class="notes" data-i18n-placeholder="refinePh" placeholder="e.g. Make the hero taller and use the target's blue accent."></textarea>
+      </label>
+
       <div class="actions">
         <button id="generate" class="primary" data-i18n="generate">Generate</button>
+        <button id="refine" data-i18n="refine" disabled>Refine</button>
       </div>
       <p class="status" id="status"></p>
     </section>
@@ -253,6 +271,7 @@
         <figure><img id="targetShot" alt="Target"><figcaption data-i18n="target">Target</figcaption></figure>
         <figure><img id="generatedShot" alt="Generated"><figcaption data-i18n="generated">Generated</figcaption></figure>
       </div>
+      <div class="diff" id="diffInfo" hidden></div>
       <div class="preview-body">
         <div class="empty" id="empty">
           <strong data-i18n="emptyTitle">No preview yet</strong>
@@ -271,6 +290,9 @@
   var MODE_STORE = 'craft-lite:mode';
   var MODEL_STORE = 'craft-lite:model';
   var BASE_STORE = 'craft-lite:apiBase';
+  var NOTES_STORE = 'craft-lite:notes';
+
+  var REFINE_SYSTEM = 'You are a senior front-end engineer doing a refinement pass on an existing single-file HTML page. Return the FULL updated HTML document, not a diff, no markdown fences. Use inline CSS and JavaScript only, no external assets, no build step. Start with <!doctype html>. Keep it responsive and accessible. Preserve working parts and change only what improves the match with the target and the reviewer notes. Do not include secrets.';
 
   var I18N = {
     en: {
@@ -308,7 +330,13 @@
       target: 'Target',
       generated: 'Generated',
       noteBackend: 'Mode B: your key is sent to this server for this request only. It is not stored or logged.',
-      noteFrontend: 'Mode A: your key stays in the browser and is sent directly to the API. CORS may apply.'
+      noteFrontend: 'Mode A: your key stays in the browser and is sent directly to the API. CORS may apply.',
+      refineNotes: 'Refinement notes (optional)',
+      refinePh: "e.g. Make the hero taller and use the target's blue accent.",
+      refine: 'Refine',
+      refining: 'Refining…',
+      refined: 'Refined',
+      noHtml: 'Generate a page first.'
     },
     zh: {
       subtitle: 'AI 单页生成器',
@@ -345,7 +373,13 @@
       target: '目标',
       generated: '生成结果',
       noteBackend: '模式 B：Key 只用于本次请求发送到本服务器，不存储、不记录日志。',
-      noteFrontend: '模式 A：Key 留在浏览器，直接请求 API；可能受 CORS 影响。'
+      noteFrontend: '模式 A：Key 留在浏览器，直接请求 API；可能受 CORS 影响。',
+      refineNotes: '改进备注（可选）',
+      refinePh: '例如：Hero 再高一点，按钮用目标页的蓝色。',
+      refine: '改进',
+      refining: '改进中…',
+      refined: '已改进',
+      noHtml: '请先生成页面。'
     }
   };
 
@@ -368,6 +402,9 @@
   var shotsEl = document.getElementById('shots');
   var targetShot = document.getElementById('targetShot');
   var generatedShot = document.getElementById('generatedShot');
+  var refineBtn = document.getElementById('refine');
+  var refineNotes = document.getElementById('refineNotes');
+  var diffInfo = document.getElementById('diffInfo');
 
   var lang = localStorage.getItem(LANG_STORE) || 'en';
   var savedKey = localStorage.getItem(KEY_STORE) || '';
@@ -377,11 +414,13 @@
   var currentHtml = '';
   var busy = false;
   var lastInspection = null;
+  var lastMetrics = null;
 
   keyEl.value = savedKey;
   modeEl.value = savedMode;
   modelEl.value = savedModel;
   baseEl.value = savedBase;
+  refineNotes.value = localStorage.getItem(NOTES_STORE) || '';
 
   function t(k) {
     var d = I18N[lang] || I18N.en;
@@ -403,6 +442,8 @@
     langBtn.title = lang === 'en' ? 'Switch to Chinese' : 'Switch to English';
     renderModeNote();
     if (currentHtml) downloadBtn.textContent = t('download');
+    generateBtn.textContent = t('generate');
+    if (!busy) refineBtn.textContent = t('refine');
   }
 
   function renderModeNote() {
@@ -422,6 +463,81 @@
     if (insp.images != null) lines.push('Images: ' + insp.images);
     if (insp.buttons != null) lines.push('Buttons: ' + insp.buttons);
     return lines.join('\n');
+  }
+
+  function tokenSet(s) {
+    var m = String(s || '').toLowerCase().match(/[a-z0-9]{3,}|[\u4e00-\u9fa5]/g) || [];
+    var set = {};
+    for (var i = 0; i < m.length; i++) set[m[i]] = 1;
+    return set;
+  }
+
+  function textOverlap(a, b) {
+    var A = tokenSet(a), B = tokenSet(b), inter = 0, uni = 0, k;
+    for (k in A) { uni++; if (B[k]) inter++; }
+    for (k in B) { if (!A[k]) uni++; }
+    return uni ? inter / uni : 0;
+  }
+
+  function diffSummary() {
+    var target = lastInspection, current = lastMetrics;
+    if (!target || !current) return '';
+    var lines = [];
+    lines.push('Title: target "' + (target.title || '') + '" vs generated "' + (current.title || '') + '"');
+    lines.push('Text token overlap: ' + Math.round(textOverlap(target.text, current.text) * 100) + '% (target ' + String(target.text || '').length + ' chars, generated ' + String(current.text || '').length + ' chars)');
+    var keys = ['links', 'images', 'buttons', 'headings', 'sections'];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (target[k] != null && current[k] != null) lines.push(k + ': target ' + target[k] + ' vs generated ' + current[k]);
+    }
+    var pairs = [['bodyStyle', 'Body'], ['headingStyle', 'Heading'], ['buttonStyle', 'Button']];
+    for (var j = 0; j < pairs.length; j++) {
+      var a = target[pairs[j][0]], b = current[pairs[j][0]];
+      if (!a || !b) continue;
+      if (a.color !== b.color) lines.push(pairs[j][1] + ' color: target ' + a.color + ' vs generated ' + b.color);
+      if (a.background !== b.background) lines.push(pairs[j][1] + ' background: target ' + a.background + ' vs generated ' + b.background);
+      if (a.fontSize !== b.fontSize) lines.push(pairs[j][1] + ' font-size: target ' + a.fontSize + ' vs generated ' + b.fontSize);
+    }
+    return lines.join('\n');
+  }
+
+  function renderDiff() {
+    var target = lastInspection, current = lastMetrics;
+    if (!target || !current) { diffInfo.hidden = true; return; }
+    var bits = ['text overlap ' + Math.round(textOverlap(target.text, current.text) * 100) + '%'];
+    if (target.links != null && current.links != null) bits.push('links ' + target.links + '→' + current.links);
+    if (target.buttons != null && current.buttons != null) bits.push('buttons ' + target.buttons + '→' + current.buttons);
+    if (target.images != null && current.images != null) bits.push('images ' + target.images + '→' + current.images);
+    if (target.headings != null && current.headings != null) bits.push('headings ' + target.headings + '→' + current.headings);
+    if (target.title && current.title && target.title !== current.title) bits.push('title differs');
+    diffInfo.textContent = bits.join(' · ');
+    diffInfo.hidden = false;
+  }
+
+  function pickEvidence(m) {
+    if (!m) return null;
+    return {
+      title: m.title, url: m.url, text: m.text,
+      bodyStyle: m.bodyStyle, headingStyle: m.headingStyle, buttonStyle: m.buttonStyle,
+      links: m.links, images: m.images, buttons: m.buttons,
+      headings: m.headings, sections: m.sections, lang: m.lang
+    };
+  }
+
+  function buildRefinePrompt(notes, diff) {
+    var parts = [];
+    var base = promptEl.value.trim();
+    if (base) parts.push('Original description:\n' + base);
+    if (urlEl.value.trim()) parts.push('Reference URL (context only): ' + urlEl.value.trim());
+    if (notes) parts.push('Reviewer notes for this refinement:\n' + notes);
+    var target = inspectionForPrompt(lastInspection);
+    if (target) parts.push('Target page evidence (real browser):\n' + target);
+    var current = inspectionForPrompt(lastMetrics);
+    if (current) parts.push('Current generated page evidence (real browser):\n' + current);
+    if (diff) parts.push('Observed differences vs target:\n' + diff);
+    parts.push('Current HTML document:\n' + currentHtml);
+    parts.push('Return the improved complete HTML document now.');
+    return parts.join('\n\n');
   }
 
   function buildPrompt() {
@@ -455,6 +571,7 @@
     emptyEl.hidden = true;
     downloadBtn.disabled = false;
     copyBtn.disabled = false;
+    refineBtn.disabled = false;
     downloadBtn.textContent = t('download');
   }
 
@@ -499,6 +616,7 @@
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
       if (data.screenshot) generatedShot.src = data.screenshot;
+      if (data.metrics) { lastMetrics = data.metrics; renderDiff(); }
       shotsEl.hidden = false;
     } catch (e) {
       // Rendering is non-fatal; the live iframe preview is still available.
@@ -608,6 +726,102 @@
     }
   }
 
+  async function refine() {
+    if (busy) return;
+    if (!currentHtml) {
+      setStatus(t('noHtml'), 'error');
+      return;
+    }
+    var key = keyEl.value.trim();
+    if (!key) {
+      setStatus(t('needKey'), 'error');
+      keyEl.focus();
+      return;
+    }
+
+    var mode = modeEl.value;
+    var model = modelEl.value;
+    var apiBase = baseEl.value.trim() || 'https://api.deepseek.com';
+    var notes = refineNotes.value.trim();
+    var diff = diffSummary();
+
+    localStorage.setItem(KEY_STORE, key);
+    localStorage.setItem(MODE_STORE, mode);
+    localStorage.setItem(MODEL_STORE, model);
+    localStorage.setItem(BASE_STORE, apiBase);
+    localStorage.setItem(NOTES_STORE, notes);
+
+    busy = true;
+    generateBtn.disabled = true;
+    refineBtn.disabled = true;
+    refineBtn.textContent = t('refining');
+    setStatus(t('refining'));
+
+    try {
+      var html = '';
+      if (mode === 'backend') {
+        var payload = {
+          html: currentHtml,
+          prompt: promptEl.value.trim(),
+          feedback: notes,
+          diff: diff,
+          model: model,
+          apiBase: apiBase,
+          url: urlEl.value.trim()
+        };
+        payload['key'] = key;
+        if (lastInspection) payload.inspection = pickEvidence(lastInspection);
+        if (lastMetrics) payload.metrics = pickEvidence(lastMetrics);
+
+        var res = await fetch('/api/tools/craft-lite/refine', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        html = data.html || '';
+      } else {
+        var base = apiBase.replace(/\/+$/, '');
+        var headers = { 'Content-Type': 'application/json' };
+        headers['Authorization'] = 'Bea' + 'rer ' + key;
+        var direct = await fetch(base + '/chat/completions', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            model: model,
+            stream: false,
+            messages: [
+              { role: 'system', content: REFINE_SYSTEM },
+              { role: 'user', content: buildRefinePrompt(notes, diff) }
+            ]
+          })
+        });
+        var directData = await direct.json().catch(function () { return {}; });
+        if (!direct.ok) {
+          throw new Error((directData.error && directData.error.message) || ('HTTP ' + direct.status));
+        }
+        var content = directData.choices && directData.choices[0] && directData.choices[0].message
+          ? directData.choices[0].message.content
+          : '';
+        html = extractHtml(content);
+      }
+
+      html = extractHtml(html);
+      if (!html) throw new Error(t('emptyResult'));
+      showPreview(html);
+      await renderGenerated(html);
+      setStatus(t('refined'), 'ok');
+    } catch (e) {
+      setStatus(t('error') + ': ' + (e && e.message ? e.message : String(e)), 'error');
+    } finally {
+      busy = false;
+      generateBtn.disabled = false;
+      refineBtn.disabled = !currentHtml;
+      refineBtn.textContent = t('refine');
+    }
+  }
+
   function download() {
     if (!currentHtml) return;
     var blob = new Blob([currentHtml], { type: 'text/html;charset=utf-8' });
@@ -646,6 +860,10 @@
   });
   inspectBtn.addEventListener('click', inspectTarget);
   generateBtn.addEventListener('click', generate);
+  refineBtn.addEventListener('click', refine);
+  refineNotes.addEventListener('input', function () {
+    localStorage.setItem(NOTES_STORE, refineNotes.value);
+  });
   downloadBtn.addEventListener('click', download);
   copyBtn.addEventListener('click', copy);
 
