@@ -7,24 +7,42 @@ A single-page AI generator: describe a page, DeepSeek writes one runnable HTML f
 ## Features
 
 - Describe a page and generate one complete HTML file
-- Mode A: key stays in the browser and calls the API directly
-- Mode B: key is sent to this tool's backend for one request; the backend calls DeepSeek
+- Inspect a target URL with a real browser (screenshot + DOM text + styles)
+- Feed the inspection summary into the generation prompt
+- Render the generated HTML and capture a screenshot for comparison
 - Sandboxed iframe preview
 - Download or copy the generated HTML
+- Mode A: key stays in the browser and calls the API directly
+- Mode B: key is sent to this tool's backend for one request; the backend calls DeepSeek
 - English / Chinese UI with persisted language
 - GitHub-style palette
-- No build step for the frontend
 
 ## Modes
 
 - Mode A (Browser): the browser sends the request directly to the API. CORS may apply.
 - Mode B (Backend): the browser posts the key to /api/tools/craft-lite/generate; the server uses it for this request only, does not store or log it.
 
-## Live
+## Inspect and compare
 
-https://chat.xutongbao.top/ai-tools/tools/craft-lite/index.html
+1. Enter a target URL and click Inspect target.
+2. The backend opens the URL with Playwright (Edge), captures a screenshot and extracts title, text, colors and font styles.
+3. Generate uses that inspection summary as evidence.
+4. After generation the backend renders the HTML and captures a screenshot.
+5. The UI shows target and generated screenshots side by side, plus the live iframe preview.
+
+Local testing of localhost URLs:
+
+    set CRAFT_LITE_ALLOW_LOCAL=1
+
+Do not enable this in production.
 
 ## Backend API
+
+    POST /api/tools/craft-lite/inspect
+    { "url": "https://example.com" }
+
+    POST /api/tools/craft-lite/render
+    { "html": "<!doctype html>..." }
 
     POST /api/tools/craft-lite/generate
     {
@@ -32,22 +50,28 @@ https://chat.xutongbao.top/ai-tools/tools/craft-lite/index.html
       "key": "sk-...",
       "model": "deepseek-chat",
       "apiBase": "https://api.deepseek.com",
-      "url": "https://example.com"
+      "url": "https://example.com",
+      "inspection": { "title": "...", "text": "...", "bodyStyle": {} }
     }
 
-Response:
+## Requirements
 
-    { "html": "<!doctype html>...", "model": "deepseek-chat" }
+- Node server with playwright-core
+- Microsoft Edge installed (used as the browser channel)
+- No build step for the frontend
 
 ## Scope
 
-- Generates a single HTML file from a description.
-- Does not inspect a target URL yet.
-- Not a full craft-anything clone: no multi-file project, build/test loop, coding agent or disassembly.
+- Inspect a web page, generate a single HTML file, render and compare screenshots.
+- Does not build a multi-file project or run npm install / tests.
+- Does not run a full coding agent or disassembly engine.
+- Not a full craft-anything clone.
 
 ## Security
 
 - Mode B keys are held in memory for one request; do not log them.
+- Inspect blocks private network addresses unless CRAFT_LITE_ALLOW_LOCAL=1.
+- Render disables JavaScript and blocks network requests; screenshots of JS-heavy pages may differ from the live iframe.
 - Preview uses an iframe with sandbox="allow-scripts" and no same-origin permission.
 - Generated code may be malicious; review before opening outside the sandbox.
-- API Base URL is configurable for proxies; validate it in production.
+- API Base URL is configurable; production should validate it and restrict egress.

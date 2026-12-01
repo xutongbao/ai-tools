@@ -7,7 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 8787;
 const WEB = path.join(__dirname, '..', '..', 'web');
 
-app.use(express.json({ limit: '256kb' }));
+app.use(express.json({ limit: '2mb' }));
 app.use(express.static(WEB));
 
 function readTools() {

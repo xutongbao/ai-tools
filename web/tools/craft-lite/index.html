@@ -112,6 +112,8 @@
   button.primary:hover { background: var(--green-hover); border-color: var(--green-hover); }
   button:disabled { opacity: .5; cursor: not-allowed; }
   .actions { display: flex; gap: 8px; align-items: center; }
+  .inspect-row { display: flex; align-items: center; gap: 8px; margin: -2px 0 10px; }
+  .inspect-status { font-size: 11px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .status { min-height: 18px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
   .status.error { color: #cf222e; }
   .status.ok { color: var(--green); }
@@ -137,6 +139,25 @@
     font-size: 12px;
     color: var(--muted);
   }
+  .shots {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+    height: 150px;
+    flex: 0 0 150px;
+  }
+  .shots figure { flex: 1; margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .shots img {
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+  }
+  .shots figcaption { font-size: 11px; color: var(--muted); }
   .preview-body { flex: 1; position: relative; min-height: 0; }
   #frame { width: 100%; height: 100%; border: 0; background: #fff; }
   .empty {
@@ -180,6 +201,11 @@
         <input id="url" data-i18n-placeholder="urlPh" placeholder="https://example.com" autocomplete="off">
       </label>
 
+      <div class="inspect-row">
+        <button id="inspectBtn" data-i18n="inspect">Inspect target</button>
+        <span id="inspectStatus" class="inspect-status"></span>
+      </div>
+
       <div class="row">
         <label>
           <span data-i18n="mode">Mode</span>
@@ -222,6 +248,10 @@
           <button id="download" disabled data-i18n="download">Download</button>
           <button id="copy" disabled data-i18n="copy">Copy</button>
         </div>
+      </div>
+      <div class="shots" id="shots" hidden>
+        <figure><img id="targetShot" alt="Target"><figcaption data-i18n="target">Target</figcaption></figure>
+        <figure><img id="generatedShot" alt="Generated"><figcaption data-i18n="generated">Generated</figcaption></figure>
       </div>
       <div class="preview-body">
         <div class="empty" id="empty">
@@ -271,6 +301,12 @@
       done: 'Done',
       error: 'Error',
       emptyResult: 'Empty result',
+      inspect: 'Inspect target',
+      inspecting: 'Inspecting…',
+      inspected: 'Target inspected',
+      needUrl: 'Please enter a URL.',
+      target: 'Target',
+      generated: 'Generated',
       noteBackend: 'Mode B: your key is sent to this server for this request only. It is not stored or logged.',
       noteFrontend: 'Mode A: your key stays in the browser and is sent directly to the API. CORS may apply.'
     },
@@ -302,6 +338,12 @@
       done: '完成',
       error: '错误',
       emptyResult: '结果为空',
+      inspect: '检查目标',
+      inspecting: '检查中…',
+      inspected: '目标已检查',
+      needUrl: '请先填写目标 URL。',
+      target: '目标',
+      generated: '生成结果',
       noteBackend: '模式 B：Key 只用于本次请求发送到本服务器，不存储、不记录日志。',
       noteFrontend: '模式 A：Key 留在浏览器，直接请求 API；可能受 CORS 影响。'
     }
@@ -321,6 +363,11 @@
   var downloadBtn = document.getElementById('download');
   var copyBtn = document.getElementById('copy');
   var langBtn = document.getElementById('langBtn');
+  var inspectBtn = document.getElementById('inspectBtn');
+  var inspectStatus = document.getElementById('inspectStatus');
+  var shotsEl = document.getElementById('shots');
+  var targetShot = document.getElementById('targetShot');
+  var generatedShot = document.getElementById('generatedShot');
 
   var lang = localStorage.getItem(LANG_STORE) || 'en';
   var savedKey = localStorage.getItem(KEY_STORE) || '';
@@ -329,6 +376,7 @@
   var savedBase = localStorage.getItem(BASE_STORE) || 'https://api.deepseek.com';
   var currentHtml = '';
   var busy = false;
+  var lastInspection = null;
 
   keyEl.value = savedKey;
   modeEl.value = savedMode;
@@ -361,11 +409,28 @@
     modeNote.textContent = modeEl.value === 'backend' ? t('noteBackend') : t('noteFrontend');
   }
 
+  function inspectionForPrompt(insp) {
+    if (!insp) return '';
+    var lines = [];
+    if (insp.title) lines.push('Title: ' + insp.title);
+    if (insp.url) lines.push('URL: ' + insp.url);
+    if (insp.text) lines.push('Text excerpt: ' + String(insp.text).slice(0, 2500));
+    if (insp.bodyStyle) lines.push('Body style: ' + JSON.stringify(insp.bodyStyle));
+    if (insp.headingStyle) lines.push('Heading style: ' + JSON.stringify(insp.headingStyle));
+    if (insp.buttonStyle) lines.push('Button style: ' + JSON.stringify(insp.buttonStyle));
+    if (insp.links != null) lines.push('Links: ' + insp.links);
+    if (insp.images != null) lines.push('Images: ' + insp.images);
+    if (insp.buttons != null) lines.push('Buttons: ' + insp.buttons);
+    return lines.join('\n');
+  }
+
   function buildPrompt() {
     var text = promptEl.value.trim();
     if (urlEl.value.trim()) {
       text += '\n\nReference URL (context only, do not browse): ' + urlEl.value.trim();
     }
+    var insp = inspectionForPrompt(lastInspection);
+    if (insp) text += '\n\nTarget inspection from a real browser:\n' + insp;
     text += '\n\nReturn one complete single HTML file. Inline CSS and JavaScript only. No external assets, no CDN, no build step. Start with <!doctype html>. Do not use markdown fences. Do not include secrets.';
     return text;
   }
@@ -391,6 +456,53 @@
     downloadBtn.disabled = false;
     copyBtn.disabled = false;
     downloadBtn.textContent = t('download');
+  }
+
+  async function inspectTarget() {
+    var url = urlEl.value.trim();
+    if (!url) {
+      setStatus(t('needUrl'), 'error');
+      urlEl.focus();
+      return;
+    }
+    inspectBtn.disabled = true;
+    inspectStatus.textContent = t('inspecting');
+    setStatus(t('inspecting'));
+    try {
+      var res = await fetch('/api/tools/craft-lite/inspect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: url })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      lastInspection = data;
+      if (data.screenshot) targetShot.src = data.screenshot;
+      shotsEl.hidden = false;
+      inspectStatus.textContent = (data.title || data.url || '') + (data.text ? ' · ' + data.text.slice(0, 80) : '');
+      setStatus(t('inspected'), 'ok');
+    } catch (e) {
+      setStatus(t('error') + ': ' + (e && e.message ? e.message : String(e)), 'error');
+      inspectStatus.textContent = '';
+    } finally {
+      inspectBtn.disabled = false;
+    }
+  }
+
+  async function renderGenerated(html) {
+    try {
+      var res = await fetch('/api/tools/craft-lite/render', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ html: html })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      if (data.screenshot) generatedShot.src = data.screenshot;
+      shotsEl.hidden = false;
+    } catch (e) {
+      // Rendering is non-fatal; the live iframe preview is still available.
+    }
   }
 
   async function generate() {
@@ -434,6 +546,19 @@
           url: urlEl.value.trim()
         };
         payload['key'] = key;
+        if (lastInspection) {
+          payload.inspection = {
+            title: lastInspection.title,
+            url: lastInspection.url,
+            text: lastInspection.text,
+            bodyStyle: lastInspection.bodyStyle,
+            headingStyle: lastInspection.headingStyle,
+            buttonStyle: lastInspection.buttonStyle,
+            links: lastInspection.links,
+            images: lastInspection.images,
+            buttons: lastInspection.buttons
+          };
+        }
 
         var res = await fetch('/api/tools/craft-lite/generate', {
           method: 'POST',
@@ -472,6 +597,7 @@
       html = extractHtml(html);
       if (!html) throw new Error(t('emptyResult'));
       showPreview(html);
+      renderGenerated(html);
       setStatus(t('done'), 'ok');
     } catch (e) {
       setStatus(t('error') + ': ' + (e && e.message ? e.message : String(e)), 'error');
@@ -518,6 +644,7 @@
     localStorage.setItem(LANG_STORE, lang);
     applyLang();
   });
+  inspectBtn.addEventListener('click', inspectTarget);
   generateBtn.addEventListener('click', generate);
   downloadBtn.addEventListener('click', download);
   copyBtn.addEventListener('click', copy);

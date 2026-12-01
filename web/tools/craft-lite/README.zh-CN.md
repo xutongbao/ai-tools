@@ -7,24 +7,42 @@
 ## 功能
 
 - 描述页面，生成一个完整 HTML
-- 模式 A：Key 留在浏览器，直接请求 API
-- 模式 B：Key 只用于本次请求发送到本工具后端，后端调用 DeepSeek
+- 用真实浏览器检查目标 URL（截图 + DOM 文本 + 样式）
+- 把检查摘要带进生成提示词
+- 渲染生成的 HTML 并截图对比
 - sandbox iframe 预览
 - 下载或复制生成的 HTML
+- 模式 A：Key 留在浏览器，直接请求 API
+- 模式 B：Key 只用于本次请求发送到本工具后端，后端调用 DeepSeek
 - 中英文界面，语言选择记忆
 - GitHub 风格配色
-- 前端无构建
 
 ## 两种模式
 
 - 模式 A（浏览器）：浏览器直接请求 API，可能受 CORS 影响。
 - 模式 B（后端）：浏览器把 Key 发到 /api/tools/craft-lite/generate；后端只用于本次请求，不存储、不记录日志。
 
-## 在线地址
+## 检查与对比
 
-https://chat.xutongbao.top/ai-tools/tools/craft-lite/index.html
+1. 输入目标 URL，点「检查目标」
+2. 后端用 Playwright（Edge）打开页面，截图并提取标题、文本、颜色、字体
+3. 生成时把检查摘要作为参考
+4. 生成后后端渲染 HTML 并截图
+5. 页面并排显示目标截图和生成截图，以及实时 iframe 预览
+
+本地测试 localhost：
+
+    set CRAFT_LITE_ALLOW_LOCAL=1
+
+生产环境不要开启。
 
 ## 后端接口
+
+    POST /api/tools/craft-lite/inspect
+    { "url": "https://example.com" }
+
+    POST /api/tools/craft-lite/render
+    { "html": "<!doctype html>..." }
 
     POST /api/tools/craft-lite/generate
     {
@@ -32,22 +50,28 @@ https://chat.xutongbao.top/ai-tools/tools/craft-lite/index.html
       "key": "sk-...",
       "model": "deepseek-chat",
       "apiBase": "https://api.deepseek.com",
-      "url": "https://example.com"
+      "url": "https://example.com",
+      "inspection": { "title": "...", "text": "...", "bodyStyle": {} }
     }
 
-返回：
+## 依赖
 
-    { "html": "<!doctype html>...", "model": "deepseek-chat" }
+- Node 服务端安装 playwright-core
+- 需要本机安装 Microsoft Edge（作为浏览器通道）
+- 前端无构建
 
 ## 范围
 
-- 根据描述生成单个 HTML 文件。
-- 暂时不抓取目标 URL。
-- 不是 craft-anything 完整复刻：没有多文件项目、构建测试、编码代理、反汇编。
+- 检查网页、生成单 HTML、渲染并截图对比。
+- 不生成多文件项目，不跑 npm install / 测试。
+- 不包含完整 coding agent、反汇编。
+- 不是 craft-anything 完整复刻。
 
 ## 安全
 
 - 模式 B 的 Key 只在单次请求内存中使用，不写日志。
+- 检查默认阻止内网地址；只有 CRAFT_LITE_ALLOW_LOCAL=1 时允许 localhost。
+- 渲染时禁用 JavaScript 并阻止网络请求；依赖 JS 的页面截图可能和实时预览不同。
 - 预览使用 sandbox="allow-scripts" 的 iframe，不允许同源。
 - 生成的代码可能有风险，离开沙箱前请先审查。
-- API 地址可配置为代理；生产环境需要做校验。
+- API 地址可配置；生产需要校验并限制出站访问。
