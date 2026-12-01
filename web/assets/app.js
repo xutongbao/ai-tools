@@ -145,6 +145,7 @@
     var name = document.createElement('span');
     name.className = 'tool-name';
     name.textContent = toolName(tool);
+    name.title = toolName(tool);
     label.appendChild(name);
 
     var descText = toolDesc(tool);
@@ -152,11 +153,13 @@
       var d = document.createElement('span');
       d.className = 'tool-desc';
       d.textContent = descText;
+      d.title = descText;
       label.appendChild(d);
     }
 
     row.appendChild(star);
     row.appendChild(label);
+    row.title = toolName(tool) + (descText ? ' — ' + descText : '');
     row.addEventListener('click', function () { openTool(tool.id); });
     row.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -176,6 +179,7 @@
     head.className = 'group-head';
     head.innerHTML = '<span class="group-icon">' + (icon || '') + '</span><span class="group-title"></span><span class="chev">▾</span>';
     head.querySelector('.group-title').textContent = title;
+    head.title = title;
 
     var body = document.createElement('div');
     body.className = 'group-body';
