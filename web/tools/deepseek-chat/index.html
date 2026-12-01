@@ -13,8 +13,10 @@
     --line: #e5e7eb;
     --accent: #4f46e5;
     --accent-soft: #eef2ff;
+    --code: #f3f4f6;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; margin: 0; }
   body {
     background: var(--bg);
@@ -22,33 +24,88 @@
     font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   }
   .app {
-    max-width: 900px;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
     height: 100vh;
-    margin: 0 auto;
+  }
+
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    background: var(--panel);
-    border-left: 1px solid var(--line);
-    border-right: 1px solid var(--line);
+    min-width: 0;
   }
-  header {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
+  .brand {
+    padding: 14px 14px 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 2px; }
+  .new-chat {
+    margin: 0 10px 8px;
+    height: 34px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .new-chat:hover { opacity: .92; }
+  .sessions {
+    flex: 1;
+    overflow: auto;
+    padding: 4px 8px 10px;
+  }
+  .session {
     display: flex;
-    align-items: baseline;
-    gap: 10px;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--ink);
   }
-  header strong { font-size: 16px; }
-  header small { color: var(--muted); font-size: 12px; }
+  .session:hover { background: #f3f4f6; }
+  .session.active { background: var(--accent-soft); }
+  .session-title {
+    flex: 1;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session-del {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+    visibility: hidden;
+  }
+  .session:hover .session-del { visibility: visible; }
+  .session-del:hover { color: #dc2626; }
 
-  .settings {
-    padding: 10px 16px;
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--panel);
+  }
+  .top {
+    padding: 10px 14px;
     border-bottom: 1px solid var(--line);
+    background: #fafbfc;
+  }
+  .settings {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 8px;
-    background: #fafbfc;
   }
   .settings label {
     display: flex;
@@ -58,19 +115,19 @@
     color: var(--muted);
   }
   .settings input, .settings select {
-    height: 32px;
-    padding: 0 9px;
+    height: 30px;
+    padding: 0 8px;
     border: 1px solid var(--line);
     border-radius: 7px;
     background: var(--panel);
     color: var(--ink);
     font: inherit;
-    font-size: 13px;
+    font-size: 12px;
   }
-  .settings input { width: 230px; }
+  .settings input { width: 210px; }
   .settings button, .composer button {
-    height: 32px;
-    padding: 0 12px;
+    height: 30px;
+    padding: 0 11px;
     border: 1px solid var(--line);
     border-radius: 7px;
     background: var(--panel);
@@ -85,7 +142,7 @@
     color: #fff;
   }
   .settings button:disabled, .composer button:disabled { opacity: .5; cursor: not-allowed; }
-  #saved { font-size: 11px; color: #16a34a; min-width: 40px; }
+  #saved { font-size: 11px; color: #16a34a; min-width: 38px; }
 
   .messages {
     flex: 1;
@@ -93,30 +150,70 @@
     padding: 18px 16px 8px;
   }
   .empty {
-    margin: 18vh auto 0;
-    max-width: 420px;
+    margin: 16vh auto 0;
+    max-width: 440px;
     text-align: center;
     color: var(--muted);
   }
   .empty h1 { font-size: 22px; margin: 0 0 6px; color: var(--ink); }
   .empty p { margin: 0; }
 
-  .msg { margin: 0 0 14px; display: flex; flex-direction: column; gap: 3px; }
+  .msg { margin: 0 0 16px; display: flex; flex-direction: column; gap: 3px; }
   .role { font-size: 11px; color: var(--muted); }
   .bubble {
     padding: 9px 11px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: var(--panel);
+    background: #fbfbfc;
     white-space: pre-wrap;
     word-break: break-word;
+    overflow-wrap: anywhere;
   }
   .msg.user .bubble { background: var(--accent-soft); border-color: #dbe3ff; }
   .msg.assistant .bubble { background: #fbfbfc; }
+  .bubble.markdown { white-space: normal; }
+  .bubble.markdown p { margin: 0 0 8px; }
+  .bubble.markdown p:last-child { margin-bottom: 0; }
+  .bubble.markdown ul, .bubble.markdown ol { margin: 6px 0 8px; padding-left: 22px; }
+  .bubble.markdown code {
+    background: var(--code);
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+  }
+  .bubble.markdown pre {
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    overflow: auto;
+    margin: 8px 0;
+  }
+  .bubble.markdown pre code { background: transparent; padding: 0; }
+  .bubble.markdown a { color: var(--accent); }
+  .bubble.markdown blockquote {
+    margin: 8px 0;
+    padding: 2px 10px;
+    border-left: 3px solid var(--line);
+    color: var(--muted);
+  }
+  .bubble.markdown table { border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+  .bubble.markdown th, .bubble.markdown td { border: 1px solid var(--line); padding: 4px 7px; }
+  .thinking { margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+  .thinking summary { cursor: pointer; }
+  .thinking-body {
+    margin-top: 6px;
+    padding: 8px;
+    background: #fafafa;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    white-space: pre-wrap;
+  }
 
   .composer {
     border-top: 1px solid var(--line);
-    padding: 10px 16px 14px;
+    padding: 10px 14px 14px;
     display: flex;
     gap: 8px;
     align-items: flex-end;
@@ -137,73 +234,102 @@
   .composer textarea:focus { border-color: var(--accent); }
   .composer button { height: 40px; padding: 0 16px; }
 
-  @media (max-width: 640px) {
-    .app { border: 0; }
-    .settings input { width: 100%; }
-    .settings label { flex: 1 1 100%; }
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 150px minmax(0, 1fr); }
+    .settings input { width: 140px; }
+    .brand { font-size: 13px; }
   }
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <strong>DeepSeek Chat</strong>
-    <small>Minimal single-file demo</small>
-  </header>
+  <aside class="sidebar">
+    <div class="brand">DeepSeek Chat<small>single-page demo</small></div>
+    <button class="new-chat" id="newChat">+ New chat</button>
+    <div class="sessions" id="sessions"></div>
+  </aside>
 
-  <section class="settings">
-    <label>
-      API Key
-      <input id="key" type="password" autocomplete="off" placeholder="sk-...">
-    </label>
-    <label>
-      Model
-      <select id="model">
-        <option value="deepseek-chat">deepseek-chat</option>
-        <option value="deepseek-reasoner">deepseek-reasoner</option>
-      </select>
-    </label>
-    <button id="save" class="primary">Save</button>
-    <button id="clear">Clear</button>
-    <span id="saved"></span>
-  </section>
+  <main class="main">
+    <header class="top">
+      <div class="settings">
+        <label>
+          API Key
+          <input id="key" type="password" autocomplete="off" placeholder="sk-...">
+        </label>
+        <label>
+          Model
+          <select id="model">
+            <option value="deepseek-chat">deepseek-chat</option>
+            <option value="deepseek-reasoner">deepseek-reasoner</option>
+          </select>
+        </label>
+        <button id="save" class="primary">Save</button>
+        <span id="saved"></span>
+      </div>
+    </header>
 
-  <main class="messages" id="messages">
-    <div class="empty" id="empty">
-      <h1>Start a conversation</h1>
-      <p>Enter your API key above, save, then send a message.</p>
-    </div>
+    <div class="messages" id="messages"></div>
+
+    <footer class="composer">
+      <textarea id="input" rows="1" placeholder="Message DeepSeek…"></textarea>
+      <button id="send" class="primary">Send</button>
+      <button id="stop" hidden>Stop</button>
+    </footer>
   </main>
-
-  <footer class="composer">
-    <textarea id="input" rows="1" placeholder="Message DeepSeek…"></textarea>
-    <button id="send" class="primary">Send</button>
-  </footer>
 </div>
 
+<script src="../../vendor/marked/marked.min.js"></script>
+<script src="../../vendor/dompurify/purify.min.js"></script>
 <script>
 (function () {
   var KEY_STORE = 'deepseek-simple:key';
   var MODEL_STORE = 'deepseek-simple:model';
+  var SESSION_STORE = 'deepseek-chat:v2:sessions';
+  var ACTIVE_STORE = 'deepseek-chat:v2:active';
 
   var keyEl = document.getElementById('key');
   var modelEl = document.getElementById('model');
   var saveBtn = document.getElementById('save');
-  var clearBtn = document.getElementById('clear');
   var savedEl = document.getElementById('saved');
+  var sessionsEl = document.getElementById('sessions');
   var messagesEl = document.getElementById('messages');
-  var emptyEl = document.getElementById('empty');
   var inputEl = document.getElementById('input');
   var sendBtn = document.getElementById('send');
+  var stopBtn = document.getElementById('stop');
+  var newChatBtn = document.getElementById('newChat');
 
   var apiKey = localStorage.getItem(KEY_STORE) || '';
   var model = localStorage.getItem(MODEL_STORE) || 'deepseek-chat';
-  var history = [];
+  var sessions = loadSessions();
+  var activeId = localStorage.getItem(ACTIVE_STORE) || '';
   var busy = false;
+  var controller = null;
   var savedTimer = 0;
 
   keyEl.value = apiKey;
   modelEl.value = model;
+
+  function loadSessions() {
+    try {
+      var raw = localStorage.getItem(SESSION_STORE);
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list.filter(function (s) {
+        return s && typeof s.id === 'string' && Array.isArray(s.messages);
+      });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveSessions() {
+    try {
+      localStorage.setItem(SESSION_STORE, JSON.stringify(sessions));
+      localStorage.setItem(ACTIVE_STORE, activeId || '');
+    } catch (e) {
+      flashSaved('Storage full');
+    }
+  }
 
   function flashSaved(text) {
     savedEl.textContent = text || 'Saved';
@@ -219,8 +345,112 @@
     flashSaved('Saved');
   }
 
-  function addMessage(role, text) {
-    emptyEl.hidden = true;
+  function now() { return Date.now(); }
+
+  function makeId() {
+    return 's' + now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function createSession() {
+    abortStream();
+    var s = { id: makeId(), title: 'New chat', createdAt: now(), updatedAt: now(), messages: [] };
+    sessions.unshift(s);
+    activeId = s.id;
+    trimSessions();
+    saveSessions();
+    renderSessions();
+    renderMessages();
+    inputEl.focus();
+    return s;
+  }
+
+  function trimSessions() {
+    if (sessions.length <= 30) return;
+    sessions.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    sessions = sessions.slice(0, 30);
+    if (!sessions.some(function (s) { return s.id === activeId; })) {
+      activeId = sessions[0] ? sessions[0].id : '';
+    }
+  }
+
+  function currentSession() {
+    for (var i = 0; i < sessions.length; i++) {
+      if (sessions[i].id === activeId) return sessions[i];
+    }
+    return null;
+  }
+
+  function selectSession(id) {
+    if (busy) abortStream();
+    activeId = id;
+    saveSessions();
+    renderSessions();
+    renderMessages();
+    inputEl.focus();
+  }
+
+  function deleteSession(id, e) {
+    if (e) e.stopPropagation();
+    var i = sessions.findIndex(function (s) { return s.id === id; });
+    if (i === -1) return;
+    sessions.splice(i, 1);
+    if (activeId === id) {
+      activeId = sessions[0] ? sessions[0].id : '';
+      if (!activeId) createSession();
+    }
+    saveSessions();
+    renderSessions();
+    renderMessages();
+  }
+
+  function renderSessions() {
+    sessionsEl.innerHTML = '';
+    sessions.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }).forEach(function (s) {
+      var row = document.createElement('div');
+      row.className = 'session' + (s.id === activeId ? ' active' : '');
+      row.title = s.title || 'New chat';
+      row.addEventListener('click', function () { selectSession(s.id); });
+
+      var title = document.createElement('div');
+      title.className = 'session-title';
+      title.textContent = s.title || 'New chat';
+
+      var del = document.createElement('button');
+      del.className = 'session-del';
+      del.title = 'Delete chat';
+      del.textContent = '×';
+      del.addEventListener('click', function (e) { deleteSession(s.id, e); });
+
+      row.appendChild(title);
+      row.appendChild(del);
+      sessionsEl.appendChild(row);
+    });
+  }
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderMarkdown(text) {
+    if (window.marked && window.DOMPurify) {
+      try {
+        var html = window.marked.parse(text || '', { breaks: true, gfm: true });
+        return window.DOMPurify.sanitize(html);
+      } catch (e) {}
+    }
+    return escapeHtml(text || '').replace(/\n/g, '<br>');
+  }
+
+  function scrollBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function makeBubble(role, content, reasoning) {
     var row = document.createElement('div');
     row.className = 'msg ' + role;
 
@@ -229,22 +459,76 @@
     label.textContent = role === 'user' ? 'You' : 'DeepSeek';
 
     var bubble = document.createElement('div');
-    bubble.className = 'bubble';
-    bubble.textContent = text;
+    bubble.className = 'bubble' + (role === 'assistant' ? ' markdown' : '');
+
+    if (role === 'assistant') {
+      if (reasoning) {
+        var details = document.createElement('details');
+        details.className = 'thinking';
+        var summary = document.createElement('summary');
+        summary.textContent = 'Thinking';
+        var body = document.createElement('div');
+        body.className = 'thinking-body';
+        body.textContent = reasoning;
+        details.appendChild(summary);
+        details.appendChild(body);
+        bubble.appendChild(details);
+      }
+      bubble.innerHTML = renderMarkdown(content || '');
+    } else {
+      bubble.textContent = content;
+    }
 
     row.appendChild(label);
     row.appendChild(bubble);
     messagesEl.appendChild(row);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    return bubble;
+    scrollBottom();
+    return { row: row, bubble: bubble };
   }
 
-  function clearChat() {
-    history = [];
-    var rows = messagesEl.querySelectorAll('.msg');
-    for (var i = 0; i < rows.length; i++) rows[i].remove();
-    emptyEl.hidden = false;
-    inputEl.focus();
+  function renderMessages() {
+    messagesEl.innerHTML = '';
+    var s = currentSession();
+    if (!s || !s.messages.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML = '<h1>Start a conversation</h1><p>Enter your API key above, save, then send a message.</p>';
+      messagesEl.appendChild(empty);
+      return;
+    }
+    s.messages.forEach(function (m) {
+      makeBubble(m.role, m.content, m.reasoning);
+    });
+    scrollBottom();
+  }
+
+  function ensureSession() {
+    var s = currentSession();
+    if (!s) s = createSession();
+    return s;
+  }
+
+  function autoTitle(session, text) {
+    if (!session.title || session.title === 'New chat') {
+      var t = text.replace(/\s+/g, ' ').trim();
+      session.title = t.length > 30 ? t.slice(0, 30) + '…' : t;
+    }
+  }
+
+  function scheduleAssistantRender(bubble, text) {
+    bubble._pending = text;
+    if (bubble._timer) return;
+    bubble._timer = setTimeout(function () {
+      bubble._timer = 0;
+      bubble.innerHTML = renderMarkdown(bubble._pending || '');
+      scrollBottom();
+    }, 80);
+  }
+
+  function abortStream() {
+    if (controller) {
+      try { controller.abort(); } catch (e) {}
+    }
   }
 
   async function send() {
@@ -252,18 +536,36 @@
     if (!text || busy) return;
     if (!apiKey) {
       keyEl.focus();
-      addMessage('assistant', 'Please enter your API key first.');
       return;
     }
 
+    var session = ensureSession();
+    if (!session.messages.length) autoTitle(session, text);
+
     inputEl.value = '';
     inputEl.style.height = 'auto';
-    addMessage('user', text);
-    history.push({ role: 'user', content: text });
 
-    var bubble = addMessage('assistant', '…');
+    var userMsg = { role: 'user', content: text };
+    session.messages.push(userMsg);
+    session.updatedAt = now();
+    makeBubble('user', text);
+    saveSessions();
+    renderSessions();
+
+    var apiMessages = session.messages.map(function (m) {
+      return { role: m.role, content: m.content };
+    });
+
+    var assistantMsg = { role: 'assistant', content: '', reasoning: '' };
+    session.messages.push(assistantMsg);
+    var node = makeBubble('assistant', '');
+    var bubble = node.bubble;
+    bubble.textContent = '…';
+
     busy = true;
-    sendBtn.disabled = true;
+    sendBtn.hidden = true;
+    stopBtn.hidden = false;
+    controller = new AbortController();
 
     try {
       var auth = 'Bea' + 'rer ' + apiKey;
@@ -275,36 +577,95 @@
         },
         body: JSON.stringify({
           model: model,
-          messages: history,
-          stream: false
-        })
+          messages: apiMessages,
+          stream: true
+        }),
+        signal: controller.signal
       });
 
-      var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
-        throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+        var errText = await res.text().catch(function () { return ''; });
+        var errMsg = errText;
+        try {
+          var errJson = JSON.parse(errText);
+          errMsg = (errJson.error && errJson.error.message) || errJson.message || errText;
+        } catch (e) {}
+        throw new Error(errMsg || ('HTTP ' + res.status));
+      }
+      if (!res.body) throw new Error('Streaming is not supported.');
+
+      var reader = res.body.getReader();
+      var decoder = new TextDecoder();
+      var buffer = '';
+
+      while (true) {
+        var r = await reader.read();
+        if (r.done) break;
+        buffer += decoder.decode(r.value, { stream: true });
+        buffer = buffer.replace(/\r\n/g, '\n');
+        var idx;
+        while ((idx = buffer.indexOf('\n\n')) >= 0) {
+          var chunk = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+          var lines = chunk.split('\n');
+          for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (line.indexOf('data:') !== 0) continue;
+            var data = line.slice(5).trim();
+            if (!data || data === '[DONE]') continue;
+            var json;
+            try { json = JSON.parse(data); } catch (e) { continue; }
+            var delta = json.choices && json.choices[0] && json.choices[0].delta;
+            if (!delta) continue;
+            if (delta.reasoning_content) {
+              assistantMsg.reasoning += delta.reasoning_content;
+            }
+            if (delta.content) {
+              assistantMsg.content += delta.content;
+              scheduleAssistantRender(bubble, assistantMsg.content);
+            }
+          }
+        }
       }
 
-      var reply = data.choices && data.choices[0] && data.choices[0].message
-        ? data.choices[0].message.content
-        : '';
-      if (!reply) reply = '(empty reply)';
-
-      bubble.textContent = reply;
-      history.push({ role: 'assistant', content: reply });
+      if (bubble._timer) { clearTimeout(bubble._timer); bubble._timer = 0; }
+      if (!assistantMsg.content) assistantMsg.content = '(empty reply)';
+      bubble.innerHTML = renderMarkdown(assistantMsg.content);
+      if (assistantMsg.reasoning) {
+        var details = document.createElement('details');
+        details.className = 'thinking';
+        details.innerHTML = '<summary>Thinking</summary><div class="thinking-body"></div>';
+        details.querySelector('.thinking-body').textContent = assistantMsg.reasoning;
+        bubble.insertBefore(details, bubble.firstChild);
+      }
+      session.updatedAt = now();
+      saveSessions();
+      renderSessions();
+      scrollBottom();
     } catch (e) {
-      bubble.textContent = 'Error: ' + (e && e.message ? e.message : String(e));
+      if (bubble._timer) { clearTimeout(bubble._timer); bubble._timer = 0; }
+      if (e && e.name === 'AbortError') {
+        if (!assistantMsg.content) assistantMsg.content = '(stopped)';
+      } else {
+        assistantMsg.content = 'Error: ' + (e && e.message ? e.message : String(e));
+      }
+      bubble.innerHTML = renderMarkdown(assistantMsg.content);
+      session.updatedAt = now();
+      saveSessions();
     } finally {
       busy = false;
-      sendBtn.disabled = false;
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      controller = null;
+      sendBtn.hidden = false;
+      stopBtn.hidden = true;
+      scrollBottom();
     }
   }
 
   saveBtn.addEventListener('click', saveSettings);
   modelEl.addEventListener('change', saveSettings);
-  clearBtn.addEventListener('click', clearChat);
+  newChatBtn.addEventListener('click', createSession);
   sendBtn.addEventListener('click', send);
+  stopBtn.addEventListener('click', abortStream);
 
   inputEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -317,6 +678,14 @@
     inputEl.style.height = 'auto';
     inputEl.style.height = Math.min(inputEl.scrollHeight, 150) + 'px';
   });
+
+  if (!sessions.length) {
+    createSession();
+  } else {
+    if (!sessions.some(function (s) { return s.id === activeId; })) activeId = sessions[0].id;
+    renderSessions();
+    renderMessages();
+  }
 })();
 </script>
 </body>
