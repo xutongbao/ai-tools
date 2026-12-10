@@ -39,6 +39,15 @@ window.AI_TOOLS = [
         desc: '描述 → 生成单文件 HTML，支持前端/后端模式',
         descEn: 'Describe a page → generate a single HTML file, frontend or backend mode',
         tags: ['ai', 'html', 'generator', 'craft']
+      },
+      {
+        id: 'flow-agent',
+        name: '流程画布生成',
+        nameEn: 'Flow Agent',
+        path: 'tools/flow-agent/index.html',
+        desc: '用 DeepSeek 生成 Vue Flow 节点图，支持多项目与本地保存',
+        descEn: 'Generate Vue Flow graphs with DeepSeek, multiple projects, local storage',
+        tags: ['ai', 'deepseek', 'vue-flow', 'graph', 'flowchart']
       }
     ]
   }
