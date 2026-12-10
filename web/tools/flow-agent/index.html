@@ -115,6 +115,24 @@
   .check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; margin: -4px 0 10px; }
   .check input { width: auto; }
   .hint { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .settings-group {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .settings-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .settings-group > summary::-webkit-details-marker { display: none; }
+  .settings-group > summary::before { content: '▸'; color: var(--muted); font-size: 10px; }
+  .settings-group[open] > summary::before { content: '▾'; }
+  .settings-group > .field:first-of-type { margin-top: 10px; }
   .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .counter { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
 
@@ -126,6 +144,7 @@
     background: var(--panel);
     color: var(--ink);
     font-size: 12px;
+    white-space: nowrap;
     cursor: pointer;
   }
   .btn:hover { background: var(--bg); }
@@ -185,8 +204,9 @@
   .composer { padding: 10px 12px 12px; border-top: 1px solid var(--line); background: var(--panel); }
   .composer textarea { min-height: 64px; max-height: 160px; resize: none; border-radius: 10px; }
   .composer-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .composer-row .btn { flex: 0 0 auto; }
   .composer-row .btn.primary { margin-left: auto; }
-  .composer-hint { color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+  .composer-hint { flex: 1; min-width: 0; color: var(--muted); font-size: 10.5px; line-height: 1.4; }
 
   .canvas-shell {
     position: relative;
@@ -200,7 +220,7 @@
   .canvas-shell .vue-flow { width: 100%; height: 100%; }
   .canvas-tools {
     position: absolute;
-    top: 12px;
+    bottom: 12px;
     left: 12px;
     z-index: 10;
     display: flex;
@@ -236,6 +256,139 @@
   }
   .canvas-empty h3 { margin: 0 0 6px; color: var(--ink); font-size: 15px; }
   .canvas-empty p { margin: 0; font-size: 12px; max-width: 360px; }
+
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(27, 31, 36, .45);
+  }
+  .modal {
+    width: min(560px, 100%);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 12px 32px rgba(31, 35, 40, .2);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 15px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .field-grid .field { margin-bottom: 10px; }
+  .inline-row { display: flex; gap: 8px; }
+  .inline-row input { flex: 1; min-width: 0; width: auto; }
+  .inline-row .btn { flex: 0 0 auto; white-space: nowrap; }
+  .ai-inline-hint { margin: 4px 0 12px; }
+  .source-hint { margin: -4px 0 10px; }
+  .warn-hint { color: #9a6700; }
+  .modal-error { margin: 0 0 10px; color: var(--danger); font-size: 12px; line-height: 1.5; }
+  .seg { display: flex; gap: 14px; margin-bottom: 10px; font-size: 12px; }
+  .seg-tight { margin-bottom: 0; flex-wrap: wrap; }
+  .seg-tight label { flex: 0 0 auto; white-space: nowrap; }
+  .seg label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .ai-current {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .ai-current-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 10.5px; }
+  .ai-current-text {
+    max-height: 120px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .image-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: min(920px, 96vw);
+    max-height: 92vh;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 12px 32px rgba(31, 35, 40, .2);
+  }
+  .image-modal img {
+    max-width: 100%;
+    max-height: calc(92vh - 96px);
+    object-fit: contain;
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .image-modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .image-modal-actions .hint { margin: 0 auto 0 0; }
+
+  .settings-link-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .logs-link { align-self: center; margin-right: auto; }
+  .logs-modal { width: min(780px, 100%); }
+  .logs-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .logs-head h3 { margin: 0; }
+  .logs-list { max-height: 62vh; overflow: auto; }
+  .log-item {
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .log-item summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    list-style: none;
+  }
+  .log-item summary::-webkit-details-marker { display: none; }
+  .log-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .log-status { padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
+  .log-status.ok { background: #dafbe1; color: #1a7f37; }
+  .log-status.fail { background: #ffebe9; color: #cf222e; }
+  .log-model { font-weight: 600; }
+  .log-size, .log-dur { color: var(--muted); }
+  .log-node {
+    margin-left: auto;
+    max-width: 140px;
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .log-body { padding: 0 10px 10px; }
+  .log-label { display: block; margin: 8px 0 4px; color: var(--muted); font-size: 10.5px; }
+  .log-url {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .log-body pre {
+    margin: 0;
+    padding: 8px;
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
 
   .statusbar {
     flex: 0 0 28px;
@@ -311,6 +464,50 @@
     box-shadow: 0 1px 2px rgba(31, 35, 40, .08);
   }
   .tf-desc { color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .tf-image {
+    display: block;
+    width: 100%;
+    max-height: 158px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    cursor: zoom-in;
+  }
+  .tf-content {
+    width: 100%;
+    max-height: 104px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .tf-busy { color: var(--accent); font-size: 10.5px; }
+  .tf-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    width: 100%;
+    margin-top: auto;
+    opacity: .55;
+  }
+  .tf-node:hover .tf-actions, .tf-actions:focus-within { opacity: 1; }
+  .tf-actions button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .tf-actions button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .tf-actions button:disabled { opacity: .45; cursor: wait; }
   .tf-input .tf-card { border-color: #8cc8ff; background: #f6fbff; }
   .tf-output .tf-card { border-color: #8ce0ad; background: #f4fdf7; }
   .vue-flow__node.selected .tf-card {
@@ -399,12 +596,82 @@
           </label>
           <label class="field">
             <span>{{ t('model') }}</span>
-            <select v-model="settings.model" @change="saveNow">
-              <option value="deepseek-chat">deepseek-chat</option>
-              <option value="deepseek-reasoner">deepseek-reasoner</option>
-            </select>
+            <input v-model.trim="settings.model" list="deepseek-models" spellcheck="false"
+                   placeholder="deepseek-flash" @change="saveNow">
+            <datalist id="deepseek-models">
+              <option value="deepseek-flash"></option>
+              <option value="deepseek-v4-pro"></option>
+              <option value="deepseek-chat"></option>
+              <option value="deepseek-reasoner"></option>
+            </datalist>
           </label>
           <p class="hint">{{ t('keyHint') }}</p>
+          <details class="settings-group">
+            <summary>{{ t('imageSettings') }}</summary>
+            <label class="field">
+              <span>{{ t('imageApiKey') }}</span>
+              <input :type="showKey ? 'text' : 'password'" v-model.trim="settings.imageApiKey"
+                     autocomplete="off" spellcheck="false" :placeholder="t('imageApiKeyPlaceholder')" @change="saveNow">
+            </label>
+            <label class="field">
+              <span>{{ t('imageBaseUrl') }}</span>
+              <input v-model.trim="settings.imageBaseUrl" spellcheck="false"
+                     placeholder="https://open.bigmodel.cn/api/paas/v4" @change="saveNow">
+            </label>
+            <label class="field">
+              <span>{{ t('imageModel') }}</span>
+              <input v-model.trim="settings.imageModel" list="image-models" spellcheck="false"
+                     placeholder="cogview-3-flash" @change="saveNow">
+              <datalist id="image-models">
+                <option value="cogview-3-flash"></option>
+                <option value="cogview-4"></option>
+                <option value="cogview-4-250304"></option>
+                <option value="glm-image"></option>
+              </datalist>
+            </label>
+            <label class="field">
+              <span>{{ t('imageSize') }}</span>
+              <input v-model.trim="settings.imageSize" list="image-sizes" spellcheck="false"
+                     placeholder="1024x1024" @change="saveNow">
+              <datalist id="image-sizes">
+                <option value="1024x1024"></option>
+                <option value="768x1344"></option>
+                <option value="864x1152"></option>
+                <option value="1344x768"></option>
+                <option value="1152x864"></option>
+                <option value="1440x720"></option>
+                <option value="720x1440"></option>
+                <option value="1280x1280"></option>
+                <option value="1568x1056"></option>
+                <option value="1056x1568"></option>
+                <option value="1472x1088"></option>
+                <option value="1088x1472"></option>
+                <option value="1728x960"></option>
+                <option value="960x1728"></option>
+              </datalist>
+            </label>
+            <label class="field">
+              <span>{{ t('imageQuality') }}</span>
+              <select v-model="settings.imageQuality" @change="saveNow">
+                <option value="">{{ t('imageQualityDefault') }}</option>
+                <option value="standard">standard</option>
+                <option value="hd">hd</option>
+              </select>
+            </label>
+            <label class="check">
+              <input type="checkbox" v-model="settings.imageWatermark" @change="saveNow">
+              {{ t('imageWatermark') }}
+            </label>
+            <label class="field">
+              <span>{{ t('imageExtra') }}</span>
+              <textarea v-model="settings.imageExtra" rows="2" spellcheck="false"
+                        :placeholder="t('imageExtraPlaceholder')"></textarea>
+            </label>
+            <p class="hint">{{ t('imageHint') }}</p>
+            <div class="settings-link-row">
+              <button class="link-btn" @click="openImageLogs">{{ t('imageLogs') }} ({{ imageLogs.length }})</button>
+            </div>
+          </details>
         </section>
 
         <section class="card chat-card">
@@ -451,9 +718,9 @@
           @edge-double-click="editEdgeLabel"
           @node-drag-stop="touch"
           @selection-drag-stop="touch">
-          <template #node-default="p"><toon-node :data="p.data" :selected="p.selected" :kind-text="kindText(p.data.kind)" :kind-desc="kindDesc(p.data.kind)"></toon-node></template>
-          <template #node-input="p"><toon-node :data="p.data" :selected="p.selected" :kind-text="kindText(p.data.kind)" :kind-desc="kindDesc(p.data.kind)"></toon-node></template>
-          <template #node-output="p"><toon-node :data="p.data" :selected="p.selected" :kind-text="kindText(p.data.kind)" :kind-desc="kindDesc(p.data.kind)"></toon-node></template>
+          <template #node-default="p"><toon-node :data="p.data" :selected="p.selected" :kind-text="kindText(p.data.kind)" :kind-desc="kindDesc(p.data.kind)" :busy="!!busyNodes[p.id]" :busy-text="busyNodes[p.id] === 'image' ? t('imaging') : t('writing')" :labels="nodeActionLabels" @edit="openEditor(p.id)" @refine="openAiEditor(p.id)" @image="openImageGen(p.id)" @preview="openImagePreview(p.id)"></toon-node></template>
+          <template #node-input="p"><toon-node :data="p.data" :selected="p.selected" :kind-text="kindText(p.data.kind)" :kind-desc="kindDesc(p.data.kind)" :busy="!!busyNodes[p.id]" :busy-text="busyNodes[p.id] === 'image' ? t('imaging') : t('writing')" :labels="nodeActionLabels" @edit="openEditor(p.id)" @refine="openAiEditor(p.id)" @image="openImageGen(p.id)" @preview="openImagePreview(p.id)"></toon-node></template>
+          <template #node-output="p"><toon-node :data="p.data" :selected="p.selected" :kind-text="kindText(p.data.kind)" :kind-desc="kindDesc(p.data.kind)" :busy="!!busyNodes[p.id]" :busy-text="busyNodes[p.id] === 'image' ? t('imaging') : t('writing')" :labels="nodeActionLabels" @edit="openEditor(p.id)" @refine="openAiEditor(p.id)" @image="openImageGen(p.id)" @preview="openImagePreview(p.id)"></toon-node></template>
           <background pattern-color="#d0d7de" :gap="16"></background>
           <mini-map pannable zoomable node-color="#d0d7de" mask-color="rgba(246,248,250,.75)"></mini-map>
           <div class="canvas-tools">
@@ -483,8 +750,192 @@
       </section>
     </main>
 
+    <div v-if="editor" class="modal-mask" @click.self="closeEditor">
+      <div class="modal" role="dialog" aria-modal="true" :aria-label="t('editNode')" @keydown.esc="closeEditor">
+        <h3>{{ t('editNode') }}</h3>
+        <label class="field">
+          <span>{{ t('nodeLabel') }}</span>
+          <input v-model="editor.label" maxlength="120">
+        </label>
+        <label class="field">
+          <span>{{ t('nodeContent') }}</span>
+          <textarea v-model="editor.content" rows="8" :placeholder="t('nodeContentPlaceholder')"></textarea>
+        </label>
+        <label class="field">
+          <span>{{ t('imagePrompt') }}</span>
+          <input v-model="editor.imagePrompt" :placeholder="t('imagePromptPlaceholder')">
+        </label>
+        <div class="modal-actions">
+          <button class="btn" @click="closeEditor">{{ t('cancel') }}</button>
+          <button class="btn primary" @click="saveEditor">{{ t('save') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="aiEditor" class="modal-mask" @click.self="closeAiEditor">
+      <div class="modal" role="dialog" aria-modal="true" :aria-label="t('aiEditorTitle')" @keydown.esc="closeAiEditor">
+        <h3>{{ t('aiEditorTitle') }} · {{ aiEditor.label }}</h3>
+        <div class="seg">
+          <label><input type="radio" value="content" v-model="aiEditor.target"> {{ t('nodeContent') }}</label>
+          <label><input type="radio" value="imagePrompt" v-model="aiEditor.target"> {{ t('imagePromptShort') }}</label>
+        </div>
+        <div class="ai-current">
+          <span class="ai-current-label">{{ t('currentText') }}</span>
+          <div class="ai-current-text">{{ aiCurrentText || t('currentTextEmpty') }}</div>
+        </div>
+        <label class="field">
+          <span>{{ t('aiInstruction') }}</span>
+          <textarea v-model="aiEditor.instruction" rows="4" :placeholder="t('aiInstructionPlaceholder')"></textarea>
+        </label>
+        <p class="hint">{{ t('aiInstructionHint') }}</p>
+        <div class="modal-actions">
+          <button class="btn" @click="closeAiEditor">{{ t('cancel') }}</button>
+          <button class="btn primary" :disabled="aiEditor.busy" @click="runAiOptimize">
+            {{ aiEditor.busy ? t('optimizing') : t('optimize') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="imageGen" class="modal-mask" @click.self="closeImageGen">
+      <div class="modal" role="dialog" aria-modal="true" :aria-label="t('imageGenTitle')" @keydown.esc="closeImageGen">
+        <h3>{{ t('imageGenTitle') }} · {{ imageGen.label }}</h3>
+        <div v-if="imageGen.contentText && imageGen.imagePromptText && imageGen.contentText !== imageGen.imagePromptText" class="field">
+          <span>{{ t('promptSource') }}</span>
+          <div class="seg seg-tight" @change="applyPromptSource">
+            <label><input type="radio" value="imagePrompt" v-model="imageGen.source"> {{ t('sourceImagePrompt') }}</label>
+            <label><input type="radio" value="content" v-model="imageGen.source"> {{ t('sourceContent') }}</label>
+          </div>
+        </div>
+        <p v-if="imageGen.contentText && imageGen.imagePromptText && imageGen.contentText !== imageGen.imagePromptText" class="hint source-hint">
+          {{ t('promptSourceHint') }}
+        </p>
+        <label class="field">
+          <span>{{ t('imagePrompt') }}</span>
+          <textarea v-model="imageGen.prompt" rows="3" :placeholder="t('imagePromptPlaceholder')"></textarea>
+        </label>
+        <label class="field">
+          <span>{{ t('imageAiInstruction') }}</span>
+          <div class="inline-row">
+            <input v-model="imageGen.instruction" :placeholder="t('imageAiInstructionPlaceholder')"
+                   @keydown.enter.prevent="runImageRefine">
+            <button class="btn" :disabled="imageGen.refining || imageGen.busy || !imageGen.prompt.trim()"
+                    @click="runImageRefine">
+              {{ imageGen.refining ? t('optimizing') : t('imageOptimize') }}
+            </button>
+          </div>
+        </label>
+        <p class="hint ai-inline-hint">{{ t('imageAiHint') }}</p>
+        <div class="field-grid">
+          <label class="field">
+            <span>{{ t('imageComposition') }}</span>
+            <select v-model="imageGen.composition" @change="onImageCompositionChange">
+              <option value="">{{ t('compositionAuto') }}</option>
+              <option value="full">{{ t('compositionFull') }}</option>
+              <option value="half">{{ t('compositionHalf') }}</option>
+              <option value="close">{{ t('compositionClose') }}</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ t('imageModel') }}</span>
+            <select v-model="imageGen.model">
+              <option v-for="m in imageModelOptions" :key="m" :value="m">{{ m }}</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ t('imageSize') }}</span>
+            <select v-model="imageGen.size">
+              <option value="">{{ t('imageSizeDefault') }}</option>
+              <option v-for="s in imageSizeOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ t('imageQuality') }}</span>
+            <select v-model="imageGen.quality">
+              <option value="">{{ t('imageQualityDefault') }}</option>
+              <option value="standard">standard</option>
+              <option value="hd">hd</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>{{ t('imageWatermark') }}</span>
+            <select v-model="imageGen.watermark">
+              <option :value="true">{{ t('imageWatermarkOn') }}</option>
+              <option :value="false">{{ t('imageWatermarkOff') }}</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>{{ t('imageExtra') }}</span>
+          <textarea v-model="imageGen.extra" rows="2" spellcheck="false"
+                    :placeholder="t('imageExtraPlaceholder')"></textarea>
+        </label>
+        <p class="hint">{{ t('compositionHint') }}</p>
+        <p v-if="imageGen.composition === 'full' && imageGen.prompt.length > 180" class="hint warn-hint">
+          {{ t('longPromptWarning') }}
+        </p>
+        <p class="hint">{{ t('imageGenHint') }}</p>
+        <p v-if="imageGen.error" class="modal-error">{{ imageGen.error }}</p>
+        <div class="modal-actions">
+          <button class="link-btn logs-link" @click="openImageLogs">{{ t('imageLogs') }}</button>
+          <button class="btn" @click="closeImageGen">{{ t('cancel') }}</button>
+          <button class="btn primary" :disabled="imageGen.busy || !imageGen.prompt.trim()" @click="runImageGen">
+            {{ imageGen.busy ? t('imaging') : t('generateImage') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="imageLogsOpen" class="modal-mask" @click.self="closeImageLogs">
+      <div class="modal logs-modal" role="dialog" aria-modal="true" :aria-label="t('imageLogsTitle')" @keydown.esc="closeImageLogs">
+        <div class="logs-head">
+          <h3>{{ t('imageLogsTitle') }}</h3>
+          <span class="counter">{{ imageLogs.length }}</span>
+        </div>
+        <p v-if="!imageLogs.length" class="hint">{{ t('imageLogsEmpty') }}</p>
+        <div v-else class="logs-list">
+          <details v-for="(log, i) in imageLogs" :key="i" class="log-item">
+            <summary>
+              <span class="log-time">{{ logTime(log.at) }}</span>
+              <span class="log-status" :class="log.ok ? 'ok' : 'fail'">{{ log.ok ? '200' : (log.status || 'ERR') }}</span>
+              <span class="log-model">{{ log.request.model || '—' }}</span>
+              <span class="log-size">{{ log.request.size || '—' }}</span>
+              <span class="log-dur">{{ log.durationMs }} ms</span>
+              <span class="log-node" :title="log.node">{{ log.project ? log.project + ' · ' : '' }}{{ log.node }}</span>
+            </summary>
+            <div class="log-body">
+              <span class="log-label">URL</span>
+              <code class="log-url" :title="log.url">{{ log.url }}</code>
+              <span class="log-label">{{ t('requestParams') }}</span>
+              <pre>{{ prettyLog(log.request) }}</pre>
+              <span class="log-label">{{ t('response') }}</span>
+              <pre>{{ prettyLog(log.response) }}</pre>
+            </div>
+          </details>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" :disabled="!imageLogs.length" @click="clearImageLogs">{{ t('clearLogs') }}</button>
+          <button class="btn primary" @click="closeImageLogs">{{ t('closeLogs') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="imagePreview" class="modal-mask" @click.self="closeImagePreview">
+      <div class="image-modal" role="dialog" aria-modal="true" :aria-label="t('imagePreview')" @keydown.esc="closeImagePreview">
+        <img :src="imagePreview.url" :alt="imagePreview.label">
+        <div class="image-modal-actions">
+          <p class="hint">{{ t('downloadHint') }}</p>
+          <button class="btn" @click="closeImagePreview">{{ t('close') }}</button>
+          <button class="btn primary" @click="downloadImage">{{ t('downloadImage') }}</button>
+        </div>
+      </div>
+    </div>
+
     <footer class="statusbar">
       <span>{{ activeProject ? activeProject.name : '' }}</span>
+      <button class="link-btn" @click="openImageLogs">
+        {{ t('imageLogs') }}<template v-if="imageLogs.length"> ({{ imageLogs.length }})</template>
+      </button>
       <span>{{ t('savedAt') }} {{ savedLabel }}</span>
     </footer>
   </div>
@@ -510,6 +961,32 @@
 
   var STORE_KEY = 'flow-agent:state';
   var LANG_KEY = 'ai-tools:lang';
+  var IMAGE_LOG_KEY = 'flow-agent:image-logs';
+  var IMAGE_LOG_LIMIT = 30;
+
+  function loadImageLogs() {
+    var list;
+    try {
+      list = JSON.parse(localStorage.getItem(IMAGE_LOG_KEY) || '[]');
+    } catch (e) {
+      list = [];
+    }
+    if (!Array.isArray(list)) return [];
+    return list.slice(0, IMAGE_LOG_LIMIT).map(function (item) {
+      if (!item || typeof item !== 'object') return null;
+      return {
+        at: Number(item.at) || 0,
+        project: String(item.project || '').slice(0, 80),
+        node: String(item.node || '').slice(0, 120),
+        url: String(item.url || '').slice(0, 300),
+        request: item.request && typeof item.request === 'object' && !Array.isArray(item.request) ? item.request : {},
+        status: item.status,
+        ok: item.ok === true,
+        durationMs: Math.max(0, Number(item.durationMs) || 0),
+        response: item.response && typeof item.response === 'object' && !Array.isArray(item.response) ? item.response : {}
+      };
+    }).filter(Boolean);
+  }
 
   var SYSTEM_PROMPT = [
     'You are Flow Agent, a helpful assistant embedded in a Vue Flow canvas.',
@@ -517,11 +994,11 @@
     'Reply with ONE JSON object and nothing else. Do not wrap it in markdown fences.',
     '',
     'Schema:',
-    '{"reply":"what you say to the user","actions":[{"op":"add_node","id":"n3","label":"Review","kind":"task","x":600,"y":0}]}',
+    '{"reply":"what you say to the user","actions":[{"op":"update_node","id":"n2","content":"..."}]}',
     '',
     'Actions (applied in order to the current graph):',
-    '- {"op":"add_node","id":"n3","label":"...","kind":"input|task|output","x":0,"y":0}  (x/y optional)',
-    '- {"op":"update_node","id":"n3","label":"...","kind":"...","x":0,"y":0}  (all fields optional except id)',
+    '- {"op":"add_node","id":"n3","label":"...","kind":"input|task|output","x":0,"y":0,"content":"...","imagePrompt":"..."}  (x/y/content/imagePrompt optional)',
+    '- {"op":"update_node","id":"n3","label":"...","kind":"...","x":0,"y":0,"content":"...","imagePrompt":"..."}  (all fields optional except id)',
     '- {"op":"delete_node","id":"n3"}  or {"op":"delete_node","ids":["n1","n2"]}',
     '- {"op":"add_edge","source":"n1","target":"n2","label":"optional"}',
     '- {"op":"delete_edge","source":"n1","target":"n2"}  or {"op":"delete_edge","id":"e1"}',
@@ -535,10 +1012,12 @@
     '5. kind: input = data source; task = processing or AI step; output = final result.',
     '6. When placing new nodes, go left-to-right: each level +300 on x, siblings +180 on y.',
     '7. Write labels in the user language; keep labels under 40 characters.',
-    '8. For chat, questions about the graph, or small talk, omit "actions" and answer in "reply". Use the current graph JSON to answer accurately.',
-    '9. If a request is unclear or would delete many nodes, ask one short question in "reply" and omit actions.',
-    '10. Keep "reply" short and in the user language. It is shown in the chat log.',
-    '11. For a full rewrite you may send {"nodes":[...],"edges":[...]} instead of actions, but never send an empty nodes array to mean "no change".'
+    '8. To write a script, scene, dialogue or image description for a node, use update_node with "content". Put the actual text in content, not in reply. Use existing node contents and edges for continuity; content may be up to 2000 characters.',
+    '9. "imagePrompt" is a short visual description used by the image button. Set it when the user asks for a picture prompt. Never claim an image was generated — you cannot call the image model.',
+    '10. For chat, questions about the graph, or small talk, omit "actions" and answer in "reply". Use the current graph JSON to answer accurately.',
+    '11. If a request is unclear or would delete many nodes, ask one short question in "reply" and omit actions.',
+    '12. Keep "reply" short and in the user language. It is shown in the chat log.',
+    '13. For a full rewrite you may send {"nodes":[...],"edges":[...]} instead of actions, but never send an empty nodes array to mean "no change".'
   ].join('\n');
 
   var I18N = {
@@ -570,6 +1049,82 @@
       kindInputDesc: 'Starts the flow',
       kindTaskDesc: 'Processes or transforms',
       kindOutputDesc: 'Final result',
+      imageSettings: 'Image generation · Zhipu BigModel',
+      imageApiKey: 'Zhipu API key',
+      imageApiKeyPlaceholder: 'id.secret',
+      imageBaseUrl: 'Image API base URL',
+      imageModel: 'Image model',
+      imageSize: 'Size',
+      imageQuality: 'Quality',
+      imageQualityDefault: 'Default (omit)',
+      imageWatermark: 'Add watermark',
+      imageExtra: 'Extra parameters (JSON)',
+      imageExtraPlaceholder: 'Optional, e.g. {"user_id":"demo"}',
+      errImageParams: 'Image extra parameters must be a JSON object.',
+      imageHint: 'CogView-3-Flash is free. Create a key at bigmodel.cn. These values are the defaults for each node\'s generate dialog; parameters saved on a node override them. Turning the watermark off requires signing the disclaimer in the Zhipu console.',
+      edit: 'Edit node',
+      writeWithAi: 'Refine with DeepSeek',
+      drawWithAi: 'Generate image (Zhipu)',
+      writing: 'Refining…',
+      imaging: 'Drawing…',
+      aiEditorTitle: 'Refine node with DeepSeek',
+      currentText: 'Current text',
+      currentTextEmpty: '(empty)',
+      aiInstruction: 'Your instruction',
+      aiInstructionPlaceholder: 'e.g. keep the same characters, make it more suspenseful, under 200 characters, or turn it into a visual prompt…',
+      aiInstructionHint: 'Only the selected field is rewritten. Leave the instruction empty to just polish it.',
+      optimize: 'Refine',
+      optimizing: 'Refining…',
+      defaultContentInstruction: 'Polish this text: clearer, more vivid, keep the original meaning.',
+      defaultImageInstruction: 'Improve this image prompt with subject, lighting, composition, style and quality details; keep the original intent.',
+      nodeOptimized: 'Updated {field} for "{name}".',
+      imageGenTitle: 'Generate image',
+      generateImage: 'Generate',
+      imageSizeDefault: 'Default',
+      imageWatermarkOn: 'On',
+      imageWatermarkOff: 'Off',
+      imageAiInstruction: 'Ask DeepSeek to rewrite the prompt',
+      imageAiInstructionPlaceholder: 'e.g. full-body shot, feet and yoga pants visible, keep the same person…',
+      imageOptimize: 'Refine prompt',
+      imageAiHint: 'Only the prompt above is rewritten. Check it, then generate.',
+      promptSource: 'Prompt source',
+      sourceImagePrompt: 'Image prompt',
+      sourceContent: 'Node content (script)',
+      promptSourceHint: 'The newest edited field is selected by default. Switching reloads the prompt above; generating saves it as the image prompt.',
+      imageComposition: 'Composition',
+      compositionAuto: 'Auto (prompt only)',
+      compositionFull: 'Full body · 9:16',
+      compositionHalf: 'Half body · 3:4',
+      compositionClose: 'Close-up · 1:1',
+      compositionHint: 'The chosen composition is added before and after the prompt, and conflicting words are removed. Full body works best with cogview-3-flash at 9:16 and a short prompt (about 100 characters); long upper-body descriptions often still crop.',
+      longPromptWarning: 'This prompt is long, so full-body framing may still crop. Shorten it or generate again.',
+      imageGenHint: 'These parameters are saved on this node. The prompt is saved as the node image prompt.',
+      imageLogs: 'Image API log',
+      imageLogsTitle: 'Image API logs',
+      imageLogsEmpty: 'No image requests yet. Generate an image and the request parameters will appear here.',
+      requestParams: 'Request parameters',
+      response: 'Response',
+      clearLogs: 'Clear logs',
+      closeLogs: 'Close',
+      imagePreview: 'Image preview',
+      downloadImage: 'Download image',
+      downloadHint: 'If download opens a new tab, right-click and save the image.',
+      close: 'Close',
+      errAiEmpty: 'Write an instruction or add some text first.',
+      editNode: 'Edit node',
+      nodeLabel: 'Name',
+      nodeContent: 'Content / script',
+      nodeContentPlaceholder: 'Script, scene notes, dialogue, image description…',
+      imagePrompt: 'Image prompt (optional)',
+      imagePromptShort: 'Image prompt',
+      imagePromptPlaceholder: 'Used by the image button; falls back to the content above.',
+      save: 'Save',
+      cancel: 'Cancel',
+      nodeWritten: 'Wrote content for "{name}".',
+      nodeImaged: 'Image generated for "{name}".',
+      errNoImageKey: 'Add a Zhipu API key under Image generation first.',
+      errImagePrompt: 'This node has no content or image prompt to draw.',
+      errImage: 'Image generation failed:',
       addNodeHint: 'Add a node at the center of the canvas, or double-click the canvas.',
       deleteSelected: 'Delete selected',
       deleteSelectedHint: 'Delete the selected nodes and edges (Delete / Backspace also works).',
@@ -596,6 +1151,7 @@
       errNoKey: 'Add your DeepSeek API key first.',
       errNoPrompt: 'Describe the flow first.',
       errAborted: 'Request cancelled or timed out.',
+      stopped: 'Stopped.',
       errHttp: 'DeepSeek request failed:',
       err401: 'Invalid API key (401).',
       err402: 'Insufficient balance (402).',
@@ -603,6 +1159,7 @@
       errNetwork: 'Network error. Check the base URL and CORS/proxy settings.',
       errJson: 'The model did not return valid JSON. Try again.',
       applied: 'Graph updated.',
+      noChange: 'No changes to apply.',
       importInvalid: 'This file is not a valid graph.',
       imported: 'Graph imported.',
       cleared: 'Canvas cleared.',
@@ -638,6 +1195,82 @@
       kindInputDesc: '流程起点',
       kindTaskDesc: '处理 / 转换',
       kindOutputDesc: '最终结果',
+      imageSettings: '生图设置 · 智谱 BigModel',
+      imageApiKey: '智谱 API Key',
+      imageApiKeyPlaceholder: 'id.secret',
+      imageBaseUrl: '生图接口地址',
+      imageModel: '生图模型',
+      imageSize: '尺寸',
+      imageQuality: '画质',
+      imageQualityDefault: '默认（不传）',
+      imageWatermark: '添加水印',
+      imageExtra: '额外参数（JSON）',
+      imageExtraPlaceholder: '可选，例如 {"user_id":"demo"}',
+      errImageParams: '生图额外参数必须是合法的 JSON 对象。',
+      imageHint: 'CogView-3-Flash 免费：到 bigmodel.cn 创建 Key。这里是每个节点生图对话框的默认值，节点里选过的参数优先。关闭水印需要在智谱后台签署免责声明。',
+      edit: '编辑节点',
+      writeWithAi: '用 DeepSeek 优化内容',
+      drawWithAi: '用智谱生图',
+      writing: '优化中…',
+      imaging: '生图中…',
+      aiEditorTitle: '用 DeepSeek 优化节点',
+      currentText: '当前内容',
+      currentTextEmpty: '（空）',
+      aiInstruction: '你的要求',
+      aiInstructionPlaceholder: '例如：保留原人物，改得更悬疑；控制在 200 字；改成画面提示词……',
+      aiInstructionHint: '只改写选中的字段。不写要求时只做润色。',
+      optimize: '开始优化',
+      optimizing: '优化中…',
+      defaultContentInstruction: '润色这段文字：更清晰、更有画面感，保持原意。',
+      defaultImageInstruction: '优化这段画面提示词：补充主体、光线、构图、风格和画质细节，保持原意。',
+      nodeOptimized: '已优化「{name}」的{field}。',
+      imageGenTitle: '生成图片',
+      generateImage: '开始生成',
+      imageSizeDefault: '默认',
+      imageWatermarkOn: '添加水印',
+      imageWatermarkOff: '不加水印',
+      imageAiInstruction: '让 DeepSeek 改写提示词',
+      imageAiInstructionPlaceholder: '例如：改成全身照，脚和瑜伽裤都要看到，保持同一个人……',
+      imageOptimize: '优化提示词',
+      imageAiHint: '只改写上面的提示词，确认后再点「开始生成」。',
+      promptSource: '提示词来源',
+      sourceImagePrompt: '画面提示词',
+      sourceContent: '节点内容（脚本）',
+      promptSourceHint: '默认选中最近修改过的那份。切换会重新载入上面的提示词；生成后会存为画面提示词。',
+      imageComposition: '构图',
+      compositionAuto: '自动（只用提示词）',
+      compositionFull: '全身 · 9:16',
+      compositionHalf: '半身 · 3:4',
+      compositionClose: '特写 · 1:1',
+      compositionHint: '生成时会在提示词前后加入所选构图，并去掉冲突的构图说法。全身建议用 cogview-3-flash + 9:16，提示词控制在 100 字左右；人物细节写太长仍容易被裁成半身。',
+      longPromptWarning: '提示词较长，全身构图仍可能被裁切。建议精简后再生成，或直接重试。',
+      imageGenHint: '这些参数会保存在这个节点上；提示词会同时存为节点的画面提示词。',
+      imageLogs: '生图接口日志',
+      imageLogsTitle: '生图接口日志',
+      imageLogsEmpty: '还没有生图请求。生成一次图片后，这里会显示入参和返回。',
+      requestParams: '入参',
+      response: '返回',
+      clearLogs: '清空日志',
+      closeLogs: '关闭',
+      imagePreview: '图片预览',
+      downloadImage: '下载图片',
+      downloadHint: '如果下载变成打开新标签页，请右键另存图片。',
+      close: '关闭',
+      errAiEmpty: '请先写你的要求，或先填一些内容。',
+      editNode: '编辑节点',
+      nodeLabel: '名称',
+      nodeContent: '内容 / 脚本',
+      nodeContentPlaceholder: '脚本、场景说明、台词、画面描述……',
+      imagePrompt: '画面提示词（可选）',
+      imagePromptShort: '画面提示词',
+      imagePromptPlaceholder: '生图时优先用它；为空则用上面的内容。',
+      save: '保存',
+      cancel: '取消',
+      nodeWritten: '已为「{name}」写好内容。',
+      nodeImaged: '「{name}」的图片已生成。',
+      errNoImageKey: '请先在「生图设置」里填写智谱 API Key。',
+      errImagePrompt: '这个节点还没有内容或画面提示词，无法生图。',
+      errImage: '生图失败：',
       addNodeHint: '在画布中央添加节点，也可以双击画布。',
       deleteSelected: '删除选中',
       deleteSelectedHint: '删除选中的节点和连线（Delete / Backspace 也可以）。',
@@ -664,6 +1297,7 @@
       errNoKey: '请先填写 DeepSeek API Key。',
       errNoPrompt: '请先描述流程。',
       errAborted: '请求已取消或超时。',
+      stopped: '已停止。',
       errHttp: 'DeepSeek 请求失败：',
       err401: 'API Key 无效（401）。',
       err402: '余额不足（402）。',
@@ -671,6 +1305,7 @@
       errNetwork: '网络错误，请检查接口地址和 CORS/代理设置。',
       errJson: '模型没有返回合法 JSON，请重试。',
       applied: '节点图已更新。',
+      noChange: '没有需要修改的内容。',
       importInvalid: '文件不是合法的节点图。',
       imported: '节点图已导入。',
       cleared: '画布已清空。',
@@ -695,6 +1330,66 @@
     return JSON.parse(JSON.stringify(value));
   }
 
+  var IMAGE_MODELS = ['cogview-3-flash', 'cogview-4', 'cogview-4-250304', 'glm-image'];
+  var IMAGE_COMPOSITIONS = {
+    '': null,
+    full: {
+      prefix: '远景全身照（full body shot, head to toe，wide shot）：镜头拉远，人物从头到脚完整入镜，头顶留白，双脚和白色运动鞋清晰可见，画面下缘留少量地面，不要裁切身体。',
+      suffix: ' 竖版全身照，人物全身完整，瑜伽裤和鞋子都要完整出现，不要半身特写。'
+    },
+    half: {
+      prefix: '半身构图（medium shot）：取景到腰胯以上，人物居中，不要裁切头部。',
+      suffix: ''
+    },
+    close: {
+      prefix: '近景面部特写（close-up）：人物居中，背景简洁。',
+      suffix: ''
+    }
+  };
+  var IMAGE_COMPOSITION_SIZES = { full: '768x1344', half: '864x1152', close: '1024x1024' };
+  var COMPOSITION_CONFLICTS = {
+    full: /(半身构图|半身照|半身|面部特写|近景特写|特写|近景)[，,、；;：:\s]*/g,
+    half: /(远景全身照|全身照|全身构图|全身|full body shot|full-body shot|full-body)[，,、；;：:\s]*/gi,
+    close: /(远景全身照|全身照|全身构图|全身|半身构图|半身照|半身|远景)[，,、；;：:\s]*/g
+  };
+  function compositionPrefix(value) {
+    var item = IMAGE_COMPOSITIONS[value];
+    return item && item.prefix ? item.prefix : '';
+  }
+  function compositionSuffix(value) {
+    var item = IMAGE_COMPOSITIONS[value];
+    return item && item.suffix ? item.suffix : '';
+  }
+  function stripComposition(text, composition) {
+    var re = COMPOSITION_CONFLICTS[composition];
+    if (!re) return text;
+    return String(text || '')
+      .replace(re, '')
+      .replace(/[，,]{2,}/g, '，')
+      .replace(/[，,]\s*([。.!！])/g, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+  var IMAGE_SIZES = [
+    ['1024x1024', '1:1'], ['1280x1280', '1:1'],
+    ['768x1344', '9:16'], ['864x1152', '3:4'], ['1056x1568', '2:3'], ['720x1440', '1:2'], ['960x1728', '5:9'],
+    ['1344x768', '16:9'], ['1152x864', '4:3'], ['1568x1056', '3:2'], ['1440x720', '2:1'], ['1728x960', '9:5'],
+    ['1472x1088', '4:3'], ['1088x1472', '3:4']
+  ];
+
+  function sanitizeImageParams(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    return {
+      model: typeof raw.model === 'string' ? raw.model.trim().slice(0, 80) : '',
+      size: typeof raw.size === 'string' ? raw.size.trim().slice(0, 40) : '',
+      quality: raw.quality === 'standard' || raw.quality === 'hd' ? raw.quality : '',
+      watermark: raw.watermark !== false,
+      composition: raw.composition === 'full' || raw.composition === 'half' || raw.composition === 'close'
+        ? raw.composition : '',
+      extra: typeof raw.extra === 'string' ? raw.extra.slice(0, 4000) : ''
+    };
+  }
+
   function nodeFromSaved(n) {
     if (!n || typeof n !== 'object') return null;
     var id = String(n.id || '').slice(0, 64);
@@ -711,7 +1406,13 @@
       position: { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 },
       data: {
         label: String((n.data && n.data.label) || n.label || id).slice(0, 120),
-        kind: kind
+        kind: kind,
+        content: String((n.data && n.data.content) || '').slice(0, 4000),
+        image: String((n.data && n.data.image) || '').slice(0, 2000),
+        imagePrompt: String((n.data && n.data.imagePrompt) || '').slice(0, 500),
+        contentUpdatedAt: Number(n.data && n.data.contentUpdatedAt) || 0,
+        imagePromptUpdatedAt: Number(n.data && n.data.imagePromptUpdatedAt) || 0,
+        imageParams: sanitizeImageParams(n.data && n.data.imageParams)
       }
     };
   }
@@ -779,7 +1480,18 @@
     return {
       version: 1,
       lang: readLang(),
-      settings: { apiKey: '', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat' },
+      settings: {
+        apiKey: '',
+        baseUrl: 'https://api.deepseek.com',
+        model: 'deepseek-flash',
+        imageApiKey: '',
+        imageBaseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+        imageModel: 'cogview-3-flash',
+        imageSize: '1024x1024',
+        imageQuality: '',
+        imageWatermark: true,
+        imageExtra: ''
+      },
       activeProjectId: project.id,
       projects: [project]
     };
@@ -805,7 +1517,18 @@
       settings: {
         apiKey: typeof settings.apiKey === 'string' ? settings.apiKey : '',
         baseUrl: typeof settings.baseUrl === 'string' && settings.baseUrl.trim() ? settings.baseUrl.trim() : 'https://api.deepseek.com',
-        model: settings.model === 'deepseek-reasoner' ? 'deepseek-reasoner' : 'deepseek-chat'
+        model: typeof settings.model === 'string' && settings.model.trim() ? settings.model.trim() : 'deepseek-flash',
+        imageApiKey: typeof settings.imageApiKey === 'string' ? settings.imageApiKey : '',
+        imageBaseUrl: typeof settings.imageBaseUrl === 'string' && settings.imageBaseUrl.trim()
+          ? settings.imageBaseUrl.trim() : 'https://open.bigmodel.cn/api/paas/v4',
+        imageModel: typeof settings.imageModel === 'string' && settings.imageModel.trim()
+          ? settings.imageModel.trim() : 'cogview-3-flash',
+        imageSize: typeof settings.imageSize === 'string' && settings.imageSize.trim()
+          ? settings.imageSize.trim() : '1024x1024',
+        imageQuality: settings.imageQuality === 'standard' || settings.imageQuality === 'hd'
+          ? settings.imageQuality : '',
+        imageWatermark: settings.imageWatermark !== false,
+        imageExtra: typeof settings.imageExtra === 'string' ? settings.imageExtra.slice(0, 4000) : ''
       },
       activeProjectId: active,
       projects: projects
@@ -814,7 +1537,16 @@
 
   function buildUserPrompt(graph, request) {
     var nodes = graph.nodes.map(function (n) {
-      return { id: n.id, label: n.data.label, kind: n.data.kind, x: n.position.x, y: n.position.y };
+      return {
+        id: n.id,
+        label: n.data.label,
+        kind: n.data.kind,
+        x: n.position.x,
+        y: n.position.y,
+        content: n.data.content ? String(n.data.content).slice(0, 600) : undefined,
+        imagePrompt: n.data.imagePrompt || undefined,
+        hasImage: n.data.image ? true : undefined
+      };
     });
     var edges = graph.edges.map(function (e) {
       return { source: e.source, target: e.target, label: e.label || undefined };
@@ -834,17 +1566,67 @@
   function parseGraph(text) {
     var s = String(text || '').trim();
     s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    var candidates = [s];
+
+    // Find the first balanced JSON object, so trailing prose or a second
+    // object in the same answer does not break parsing.
     var start = s.indexOf('{');
-    var end = s.lastIndexOf('}');
-    if (start < 0 || end <= start) throw new Error('__JSON__');
-    var obj;
-    try {
-      obj = JSON.parse(s.slice(start, end + 1));
-    } catch (e) {
-      throw new Error('__JSON__');
+    if (start >= 0) {
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+      for (var i = start; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (inString) {
+          if (escaped) escaped = false;
+          else if (ch === '\\') escaped = true;
+          else if (ch === '"') inString = false;
+        } else if (ch === '"') {
+          inString = true;
+        } else if (ch === '{') {
+          depth++;
+        } else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            candidates.push(s.slice(start, i + 1));
+            break;
+          }
+        }
+      }
     }
-    if (!obj || typeof obj !== 'object') throw new Error('__JSON__');
-    return obj;
+
+    for (var c = 0; c < candidates.length; c++) {
+      try {
+        var obj = JSON.parse(candidates[c]);
+        if (obj && typeof obj === 'object') return obj;
+      } catch (e) { /* try the next candidate */ }
+    }
+    throw new Error('__JSON__');
+  }
+
+  // The model sometimes uses another field name for a chat reply. Accept the
+  // common ones instead of failing with "not valid JSON".
+  function extractReply(parsed) {
+    if (!parsed || typeof parsed !== 'object') return '';
+    var keys = ['reply', 'message', 'answer', 'text', 'content', 'response', 'explanation'];
+    for (var i = 0; i < keys.length; i++) {
+      var value = parsed[keys[i]];
+      if (typeof value === 'string' && value.trim()) return value.trim().slice(0, 2000);
+    }
+    if (parsed.data && typeof parsed.data === 'object') {
+      var nested = extractReply(parsed.data);
+      if (nested) return nested;
+    }
+    if (parsed.result && typeof parsed.result === 'object') {
+      var result = extractReply(parsed.result);
+      if (result) return result;
+    }
+    for (var key in parsed) {
+      if (typeof parsed[key] === 'string' && parsed[key].trim()) {
+        return parsed[key].trim().slice(0, 2000);
+      }
+    }
+    return '';
   }
 
   function normalizeAgentGraph(obj) {
@@ -870,7 +1652,13 @@
         id: unique,
         type: kind === 'input' ? 'input' : kind === 'output' ? 'output' : 'default',
         position: { x: Number.isFinite(x) ? Math.round(x) : 0, y: Number.isFinite(y) ? Math.round(y) : 0 },
-        data: { label: String(n.label || unique).slice(0, 120), kind: kind }
+        data: {
+          label: String(n.label || unique).slice(0, 120),
+          kind: kind,
+          content: String(n.content || '').slice(0, 4000),
+          image: String(n.image || '').slice(0, 2000),
+          imagePrompt: String(n.imagePrompt || '').slice(0, 500)
+        }
       });
     }
     if (nodes.length > 1 && nodes.every(function (n) { return n.position.x === 0 && n.position.y === 0; })) {
@@ -1035,6 +1823,14 @@
           var existing = nodes.find(function (n) { return n.id === wanted; });
           if (action.label !== undefined) existing.data.label = String(action.label || existing.data.label).slice(0, 120);
           if (action.kind) onceKind(existing, action.kind);
+          if (action.content !== undefined) {
+            existing.data.content = String(action.content || '').slice(0, 4000);
+            existing.data.contentUpdatedAt = Date.now();
+          }
+          if (action.imagePrompt !== undefined) {
+            existing.data.imagePrompt = String(action.imagePrompt || '').slice(0, 500);
+            existing.data.imagePromptUpdatedAt = Date.now();
+          }
           if (Number.isFinite(Number(action.x))) existing.position.x = Math.round(Number(action.x));
           if (Number.isFinite(Number(action.y))) existing.position.y = Math.round(Number(action.y));
           changed = true;
@@ -1051,7 +1847,15 @@
             x: Number.isFinite(x) ? Math.round(x) : maxX() + 300,
             y: Number.isFinite(y) ? Math.round(y) : 0
           },
-          data: { label: String(action.label || id).slice(0, 120), kind: kind }
+          data: {
+            label: String(action.label || id).slice(0, 120),
+            kind: kind,
+            content: String(action.content || '').slice(0, 4000),
+            image: '',
+            imagePrompt: String(action.imagePrompt || '').slice(0, 500),
+            contentUpdatedAt: action.content !== undefined ? Date.now() : 0,
+            imagePromptUpdatedAt: action.imagePrompt !== undefined ? Date.now() : 0
+          }
         });
         nodeIds.add(id);
         changed = true;
@@ -1064,6 +1868,14 @@
         if (!target) return;
         if (action.label !== undefined) target.data.label = String(action.label || target.data.label).slice(0, 120);
         if (action.kind) onceKind(target, action.kind);
+        if (action.content !== undefined) {
+          target.data.content = String(action.content || '').slice(0, 4000);
+          target.data.contentUpdatedAt = Date.now();
+        }
+        if (action.imagePrompt !== undefined) {
+          target.data.imagePrompt = String(action.imagePrompt || '').slice(0, 500);
+          target.data.imagePromptUpdatedAt = Date.now();
+        }
         if (Number.isFinite(Number(action.x))) target.position.x = Math.round(Number(action.x));
         if (Number.isFinite(Number(action.y))) target.position.y = Math.round(Number(action.y));
         changed = true;
@@ -1159,8 +1971,12 @@
       data: { type: Object, default: function () { return {}; } },
       selected: { type: Boolean, default: false },
       kindText: { type: String, default: '' },
-      kindDesc: { type: String, default: '' }
+      kindDesc: { type: String, default: '' },
+      busy: { type: Boolean, default: false },
+      busyText: { type: String, default: '' },
+      labels: { type: Object, default: function () { return {}; } }
     },
+    emits: ['edit', 'refine', 'image', 'preview'],
     setup: function () {
       return { Position: VueFlowCore.Position };
     },
@@ -1178,7 +1994,15 @@
       '  </div>',
       '  <div class="tf-card">',
       '    <span class="tf-kind">{{ kindText || data.kind }}</span>',
-      '    <span class="tf-desc">{{ kindDesc }}</span>',
+      '    <img v-if="data.image" class="tf-image" :src="data.image" alt="" loading="lazy" referrerpolicy="no-referrer" title="预览 / Preview" @pointerdown.stop @dblclick.stop @click.stop="$emit(\'preview\')">',
+      '    <div v-if="data.content" class="tf-content nodrag nopan nowheel">{{ data.content }}</div>',
+      '    <span v-else-if="!data.image" class="tf-desc">{{ kindDesc }}</span>',
+      '    <span v-if="busy" class="tf-busy">{{ busyText }}</span>',
+      '    <div class="tf-actions nodrag nopan">',
+      '      <button type="button" :title="labels.edit" :aria-label="labels.edit" @pointerdown.stop @dblclick.stop @click.stop="$emit(\'edit\')">✎</button>',
+      '      <button type="button" :title="labels.write" :aria-label="labels.write" :disabled="busy" @pointerdown.stop @dblclick.stop @click.stop="$emit(\'refine\')">✨</button>',
+      '      <button type="button" :title="labels.image" :aria-label="labels.image" :disabled="busy" @pointerdown.stop @dblclick.stop @click.stop="$emit(\'image\')">🖼</button>',
+      '    </div>',
       '  </div>',
       '  <Handle type="target" :position="Position.Left"></Handle>',
       '  <Handle type="source" :position="Position.Right"></Handle>',
@@ -1204,6 +2028,13 @@
       var prompt = Vue.ref('');
       var addKind = Vue.ref('task');
       var loading = Vue.ref(false);
+      var busyNodes = Vue.reactive({});
+      var editor = Vue.ref(null);
+      var aiEditor = Vue.ref(null);
+      var imageGen = Vue.ref(null);
+      var imagePreview = Vue.ref(null);
+      var imageLogs = Vue.ref(loadImageLogs());
+      var imageLogsOpen = Vue.ref(false);
       var showKey = Vue.ref(false);
       var elements = Vue.ref([]);
       var logEl = Vue.ref(null);
@@ -1212,6 +2043,7 @@
       var switching = false;
       var saveTimer = 0;
       var requestController = null;
+      var stopRequested = false;
 
       var deleteKeys = ['Delete', 'Backspace'];
       var defaultEdgeOptions = { type: 'default', animated: false };
@@ -1226,6 +2058,33 @@
       var savedLabel = Vue.computed(function () {
         return savedAt.value ? new Date(savedAt.value).toLocaleTimeString() : '—';
       });
+      var imageModelOptions = Vue.computed(function () {
+        var list = IMAGE_MODELS.slice();
+        var current = imageGen.value && imageGen.value.model;
+        if (current && list.indexOf(current) === -1) list.unshift(current);
+        return list;
+      });
+      var imageSizeOptions = Vue.computed(function () {
+        var list = IMAGE_SIZES.map(function (pair) {
+          return { value: pair[0], label: pair[0] + ' · ' + pair[1] };
+        });
+        var current = imageGen.value && imageGen.value.size;
+        if (current && !list.some(function (o) { return o.value === current; })) {
+          list.unshift({ value: current, label: current });
+        }
+        return list;
+      });
+      var nodeActionLabels = Vue.computed(function () {
+        return { edit: t('edit'), write: t('writeWithAi'), image: t('drawWithAi') };
+      });
+      var aiCurrentText = Vue.computed(function () {
+        if (!aiEditor.value) return '';
+        var node = flow.getNodes.value.find(function (n) { return n.id === aiEditor.value.id; });
+        if (!node) return '';
+        return aiEditor.value.target === 'imagePrompt'
+          ? String(node.data.imagePrompt || '')
+          : String(node.data.content || '');
+      });
 
       Vue.watch(function () { return flow.viewport.value; }, function () {
         if (!switching) scheduleSave();
@@ -1237,6 +2096,8 @@
 
       Vue.onMounted(function () {
         loadActive();
+        // Restore the chat scroll position after the first paint.
+        setTimeout(scrollLogToBottom, 100);
         window.addEventListener('beforeunload', saveNow);
         document.documentElement.lang = lang.value === 'zh' ? 'zh-CN' : 'en';
       });
@@ -1266,7 +2127,16 @@
             id: n.id,
             type: n.type || 'default',
             position: { x: Math.round(n.position.x), y: Math.round(n.position.y) },
-            data: { label: String((n.data && n.data.label) || n.id), kind: kind }
+            data: {
+              label: String((n.data && n.data.label) || n.id),
+              kind: kind,
+              content: String((n.data && n.data.content) || '').slice(0, 4000),
+              image: String((n.data && n.data.image) || '').slice(0, 2000),
+              imagePrompt: String((n.data && n.data.imagePrompt) || '').slice(0, 500),
+              contentUpdatedAt: Number(n.data && n.data.contentUpdatedAt) || 0,
+              imagePromptUpdatedAt: Number(n.data && n.data.imagePromptUpdatedAt) || 0,
+              imageParams: sanitizeImageParams(n.data && n.data.imageParams)
+            }
           };
         });
         var edges = flow.getEdges.value.map(function (e) {
@@ -1345,6 +2215,8 @@
 
       function loadActive() {
         switching = true;
+        aiEditor.value = null;
+        imagePreview.value = null;
         var project = activeProject.value;
         var graph = project ? toFlowGraph(project) : { nodes: [], edges: [] };
         flow.setNodes(graph.nodes);
@@ -1358,6 +2230,7 @@
           whenReady(function () { flow.setViewport(viewport); });
         }
         if (project && project.updatedAt) savedAt.value = project.updatedAt;
+        scrollLogToBottom();
         setTimeout(function () { switching = false; }, 300);
       }
 
@@ -1415,6 +2288,14 @@
         document.documentElement.lang = lang.value === 'zh' ? 'zh-CN' : 'en';
         try { localStorage.setItem(LANG_KEY, lang.value); } catch (e) { /* ignore */ }
         saveNow();
+        scrollLogToBottom();
+      }
+
+      function scrollLogToBottom() {
+        Vue.nextTick(function () {
+          var el = logEl.value;
+          if (el) el.scrollTop = el.scrollHeight;
+        });
       }
 
       function push(role, text) {
@@ -1422,9 +2303,7 @@
         if (!project) return;
         project.messages.push({ role: role, text: String(text || '').slice(0, 4000) });
         if (project.messages.length > 40) project.messages.splice(0, project.messages.length - 40);
-        Vue.nextTick(function () {
-          if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight;
-        });
+        scrollLogToBottom();
         scheduleSave();
       }
 
@@ -1683,6 +2562,581 @@
         return base + '/chat/completions';
       }
 
+      function imageEndpoint() {
+        var base = String(settings.value.imageBaseUrl || '').trim().replace(/\/+$/, '');
+        if (!base) base = 'https://open.bigmodel.cn/api/paas/v4';
+        if (!/^https?:\/\//i.test(base)) base = 'https://' + base;
+        if (/\/images\/generations$/i.test(base)) return base;
+        return base + '/images/generations';
+      }
+
+      function httpError(status, text) {
+        if (status === 401) return new Error('ERR401');
+        if (status === 402) return new Error('ERR402');
+        if (status === 429) return new Error('ERR429');
+        var detail = '';
+        try {
+          var parsed = JSON.parse(text);
+          detail = parsed && parsed.error && (parsed.error.message || parsed.error.code) || '';
+        } catch (e) { /* ignore */ }
+        return new Error('HTTP ' + status + (detail ? ': ' + detail : ''));
+      }
+
+      function nodeErrorText(error, prefix) {
+        var message = error && error.message ? error.message : String(error);
+        if (error && error.name === 'AbortError') return t('errAborted');
+        if (message === '__NETWORK__') return t('errNetwork');
+        if (message === 'ERR401') return t('err401');
+        if (message === 'ERR402') return t('err402');
+        if (message === 'ERR429') return t('err429');
+        if (message === '__EMPTY__') return t('errJson');
+        if (message.indexOf('HTTP ') === 0) return prefix + ' ' + message.slice(5);
+        return prefix + ' ' + message;
+      }
+
+      function nodeById(id) {
+        return flow.getNodes.value.find(function (n) { return n.id === id; });
+      }
+
+      function openAiEditor(id) {
+        var node = nodeById(id);
+        if (!node) return;
+        imagePreview.value = null;
+        aiEditor.value = {
+          id: id,
+          label: String(node.data.label || ''),
+          target: String(node.data.content || '')
+            ? 'content'
+            : (String(node.data.imagePrompt || '') ? 'imagePrompt' : 'content'),
+          instruction: '',
+          busy: false
+        };
+      }
+
+      function closeAiEditor() {
+        aiEditor.value = null;
+      }
+
+      async function requestRefinedText(target, base, instruction, signal) {
+        var context = {
+          nodes: flow.getNodes.value.map(function (n) {
+            return {
+              id: n.id,
+              label: n.data.label,
+              kind: n.data.kind,
+              content: n.data.content ? String(n.data.content).slice(0, 300) : undefined,
+              imagePrompt: n.data.imagePrompt || undefined
+            };
+          }),
+          edges: flow.getEdges.value.map(function (e) {
+            return { source: e.source, target: e.target, label: e.label || undefined };
+          })
+        };
+        var system = [
+          'You are an editor inside a node-graph video project.',
+          'Rewrite the PROVIDED text according to the user instruction. Do not invent a different scene.',
+          'Preserve names, facts and the original intent unless the instruction says otherwise.',
+          'Output only the rewritten text: no quotes, no explanations, no markdown.',
+          'For image prompts: describe subject, framing, lighting, color, style and quality; keep it under 200 Chinese characters (or 120 English words).',
+          'For script content: keep it under 2000 characters.'
+        ].join('\n');
+        var user = [
+          'Field: ' + (target === 'imagePrompt' ? 'image prompt' : 'content / script'),
+          'Current text:',
+          '"""',
+          base || '(empty)',
+          '"""',
+          '',
+          'Graph context JSON:',
+          JSON.stringify(context),
+          '',
+          'User instruction:',
+          instruction,
+          '',
+          'Rewritten text:'
+        ].join('\n');
+        var res;
+        try {
+          res = await fetch(endpoint(), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + settings.value.apiKey
+            },
+            body: JSON.stringify({
+              model: settings.value.model,
+              messages: [
+                { role: 'system', content: system },
+                { role: 'user', content: user }
+              ],
+              temperature: 0.7,
+              max_tokens: 3000
+            }),
+            signal: signal
+          });
+        } catch (networkError) {
+          if (networkError && networkError.name === 'AbortError') throw networkError;
+          throw new Error('__NETWORK__');
+        }
+        if (!res.ok) {
+          var errorText = '';
+          try { errorText = await res.text(); } catch (e) { /* ignore */ }
+          throw httpError(res.status, errorText);
+        }
+        var data = await res.json();
+        var text = data && data.choices && data.choices[0] && data.choices[0].message
+          ? data.choices[0].message.content
+          : '';
+        text = String(text || '').trim();
+        if (!text) throw new Error('__EMPTY__');
+        return text;
+      }
+
+      async function runAiOptimize() {
+        var draft = aiEditor.value;
+        if (!draft || draft.busy) return;
+        var id = draft.id;
+        var node = nodeById(id);
+        if (!node) return;
+        if (!settings.value.apiKey) {
+          push('error', t('errNoKey'));
+          return;
+        }
+        var target = draft.target === 'imagePrompt' ? 'imagePrompt' : 'content';
+        var base = target === 'imagePrompt'
+          ? String(node.data.imagePrompt || '')
+          : String(node.data.content || '');
+        var instruction = String(draft.instruction || '').trim();
+        if (!base && !instruction) {
+          push('error', t('errAiEmpty'));
+          return;
+        }
+        if (!instruction) {
+          instruction = t(target === 'imagePrompt' ? 'defaultImageInstruction' : 'defaultContentInstruction');
+        }
+
+        var project = activeProject.value;
+        draft.busy = true;
+        busyNodes[id] = 'write';
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 120000);
+        try {
+          var text = await requestRefinedText(target, base, instruction, controller.signal);
+          if (!activeProject.value || activeProject.value.id !== project.id) return;
+          var fresh = nodeById(id);
+          if (!fresh) return;
+          var patch = {};
+          patch[target] = text.slice(0, target === 'imagePrompt' ? 500 : 4000);
+          patch[target === 'imagePrompt' ? 'imagePromptUpdatedAt' : 'contentUpdatedAt'] = Date.now();
+          flow.updateNode(id, { data: Object.assign({}, fresh.data, patch) });
+          scheduleSave();
+          var fieldLabel = t(target === 'imagePrompt' ? 'imagePromptShort' : 'nodeContent');
+          push('assistant', t('nodeOptimized')
+            .replace('{name}', fresh.data.label)
+            .replace('{field}', fieldLabel));
+          if (aiEditor.value && aiEditor.value.id === id) draft.instruction = '';
+        } catch (error) {
+          if (activeProject.value && activeProject.value.id === project.id) {
+            push('error', nodeErrorText(error, t('errHttp')));
+          }
+        } finally {
+          clearTimeout(timer);
+          delete busyNodes[id];
+          if (aiEditor.value && aiEditor.value.id === id) aiEditor.value.busy = false;
+        }
+      }
+
+      async function runImageRefine() {
+        var draft = imageGen.value;
+        if (!draft || draft.refining) return;
+        if (!settings.value.apiKey) {
+          draft.error = t('errNoKey');
+          return;
+        }
+        var base = String(draft.prompt || '').trim();
+        var instruction = String(draft.instruction || '').trim();
+        if (!base && !instruction) {
+          draft.error = t('errAiEmpty');
+          return;
+        }
+        if (!instruction) instruction = t('defaultImageInstruction');
+        var project = activeProject.value;
+        draft.refining = true;
+        draft.error = '';
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 120000);
+        try {
+          var text = await requestRefinedText('imagePrompt', base, instruction, controller.signal);
+          if (!activeProject.value || activeProject.value.id !== project.id) return;
+          if (imageGen.value !== draft) return;
+          draft.prompt = text.slice(0, 500);
+          draft.instruction = '';
+          var fresh = nodeById(draft.id);
+          if (fresh) {
+            flow.updateNode(draft.id, {
+              data: Object.assign({}, fresh.data, {
+                imagePrompt: draft.prompt,
+                imagePromptUpdatedAt: Date.now()
+              })
+            });
+            scheduleSave();
+          }
+        } catch (error) {
+          if (imageGen.value === draft) draft.error = nodeErrorText(error, t('errHttp'));
+        } finally {
+          clearTimeout(timer);
+          if (imageGen.value === draft) draft.refining = false;
+        }
+      }
+
+      function openImagePreview(id) {
+        var node = nodeById(id);
+        if (!node || !node.data.image) return;
+        aiEditor.value = null;
+        imagePreview.value = {
+          url: String(node.data.image),
+          label: String(node.data.label || 'image')
+        };
+      }
+
+      function closeImagePreview() {
+        imagePreview.value = null;
+      }
+
+      async function downloadImage() {
+        var preview = imagePreview.value;
+        if (!preview) return;
+        var name = String(preview.label || 'flow-image')
+          .replace(/[\\/:*?"<>|]+/g, '-')
+          .trim()
+          .slice(0, 60) || 'flow-image';
+        try {
+          var res = await fetch(preview.url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var blob = await res.blob();
+          var type = blob.type || '';
+          var ext = type.indexOf('jpeg') >= 0 ? '.jpg'
+            : type.indexOf('svg') >= 0 ? '.svg'
+              : type.indexOf('webp') >= 0 ? '.webp'
+                : '.png';
+          var objectUrl = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = objectUrl;
+          link.download = name + ext;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 2000);
+        } catch (e) {
+          // Cross-origin images without CORS cannot be fetched; open them so
+          // the user can save from the browser.
+          window.open(preview.url, '_blank', 'noopener');
+        }
+      }
+
+      function openImageGen(id) {
+        var node = nodeById(id);
+        if (!node || busyNodes[id]) return;
+        var saved = node.data.imageParams || null;
+        var contentText = String(node.data.content || '').trim();
+        var imagePromptText = String(node.data.imagePrompt || '').trim();
+        var contentAt = Number(node.data.contentUpdatedAt) || 0;
+        var promptAt = Number(node.data.imagePromptUpdatedAt) || 0;
+        var source = 'imagePrompt';
+        if (!imagePromptText && contentText) source = 'content';
+        else if (contentText && contentAt > promptAt) source = 'content';
+        var prompt = (source === 'content' ? contentText : imagePromptText) || String(node.data.label || '').trim();
+        imageGen.value = {
+          id: id,
+          label: String(node.data.label || ''),
+          prompt: prompt.slice(0, 500),
+          source: source,
+          contentText: contentText.slice(0, 500),
+          imagePromptText: imagePromptText.slice(0, 500),
+          model: saved ? (saved.model || IMAGE_MODELS[0]) : (settings.value.imageModel || IMAGE_MODELS[0]),
+          size: saved ? saved.size : (settings.value.imageSize || ''),
+          quality: saved ? saved.quality : (settings.value.imageQuality || ''),
+          watermark: saved ? saved.watermark !== false : settings.value.imageWatermark !== false,
+          composition: saved ? (saved.composition || '') : '',
+          extra: saved ? saved.extra : (settings.value.imageExtra || ''),
+          instruction: '',
+          busy: false,
+          refining: false,
+          error: ''
+        };
+        aiEditor.value = null;
+        imagePreview.value = null;
+      }
+
+      function closeImageGen() {
+        imageGen.value = null;
+      }
+
+      function onImageCompositionChange() {
+        var draft = imageGen.value;
+        if (!draft) return;
+        var size = IMAGE_COMPOSITION_SIZES[draft.composition];
+        if (size) draft.size = size;
+      }
+
+      function applyPromptSource() {
+        var draft = imageGen.value;
+        if (!draft) return;
+        var text = draft.source === 'content' ? draft.contentText : draft.imagePromptText;
+        draft.prompt = String(text || '').slice(0, 500);
+      }
+
+      function addImageLog(entry) {
+        imageLogs.value = [entry].concat(imageLogs.value).slice(0, IMAGE_LOG_LIMIT);
+        try {
+          localStorage.setItem(IMAGE_LOG_KEY, JSON.stringify(imageLogs.value));
+        } catch (e) { /* ignore quota errors */ }
+      }
+
+      function openImageLogs() {
+        imageLogsOpen.value = true;
+      }
+
+      function closeImageLogs() {
+        imageLogsOpen.value = false;
+      }
+
+      function clearImageLogs() {
+        imageLogs.value = [];
+        try { localStorage.removeItem(IMAGE_LOG_KEY); } catch (e) { /* ignore */ }
+      }
+
+      function prettyLog(value) {
+        try { return JSON.stringify(value, null, 2); } catch (e) { return String(value); }
+      }
+
+      function logTime(at) {
+        return at ? new Date(at).toLocaleString() : '—';
+      }
+
+      async function runImageGen() {
+        var draft = imageGen.value;
+        if (!draft || draft.busy) return;
+        var node = nodeById(draft.id);
+        if (!node) {
+          imageGen.value = null;
+          return;
+        }
+        var apiKey = String(settings.value.imageApiKey || '').trim();
+        if (!apiKey) {
+          draft.error = t('errNoImageKey');
+          return;
+        }
+        var prompt = String(draft.prompt || '').trim();
+        if (!prompt) {
+          draft.error = t('errImagePrompt');
+          return;
+        }
+        var extra = {};
+        var rawExtra = String(draft.extra || '').trim();
+        if (rawExtra) {
+          try {
+            extra = JSON.parse(rawExtra);
+          } catch (e) {
+            draft.error = t('errImageParams');
+            return;
+          }
+          if (!extra || typeof extra !== 'object' || Array.isArray(extra)) {
+            draft.error = t('errImageParams');
+            return;
+          }
+        }
+        var params = {
+          model: String(draft.model || IMAGE_MODELS[0]).trim(),
+          size: String(draft.size || '').trim(),
+          quality: draft.quality === 'standard' || draft.quality === 'hd' ? draft.quality : '',
+          watermark: draft.watermark !== false,
+          composition: draft.composition === 'full' || draft.composition === 'half' || draft.composition === 'close'
+            ? draft.composition : '',
+          extra: rawExtra
+        };
+        flow.updateNode(draft.id, {
+          data: Object.assign({}, node.data, {
+            imagePrompt: prompt.slice(0, 500),
+            imagePromptUpdatedAt: Date.now(),
+            imageParams: params
+          })
+        });
+        scheduleSave();
+        draft.busy = true;
+        draft.error = '';
+        var ok = await generateImage(draft.id, {
+          prompt: prompt,
+          model: params.model,
+          size: params.size,
+          quality: params.quality,
+          watermark: params.watermark,
+          composition: params.composition,
+          extra: extra
+        });
+        if (imageGen.value === draft) {
+          draft.busy = false;
+          if (ok) imageGen.value = null;
+        }
+      }
+
+      async function generateImage(id, opts) {
+        var node = nodeById(id);
+        if (!node || busyNodes[id]) return false;
+        var apiKey = String(settings.value.imageApiKey || '').trim();
+        if (!apiKey) {
+          push('error', t('errNoImageKey'));
+          return false;
+        }
+        var prompt = String(opts.prompt || '').trim();
+        if (!prompt) {
+          push('error', t('errImagePrompt'));
+          return false;
+        }
+        var extra = opts.extra && typeof opts.extra === 'object' && !Array.isArray(opts.extra) ? opts.extra : {};
+        var prefix = compositionPrefix(opts.composition);
+        var suffix = compositionSuffix(opts.composition);
+        var requestPrompt = (prefix || suffix)
+          ? (prefix + ' ' + stripComposition(prompt, opts.composition) + suffix).trim()
+          : prompt;
+        var imageBody = {
+          model: opts.model || settings.value.imageModel || 'cogview-3-flash',
+          prompt: requestPrompt.slice(0, 1000),
+          watermark_enabled: opts.watermark !== false
+        };
+        var size = String(opts.size || '').trim();
+        if (size) imageBody.size = size;
+        var quality = String(opts.quality || '').trim();
+        if (quality) imageBody.quality = quality;
+        Object.keys(extra).forEach(function (key) {
+          if (key !== 'prompt' && extra[key] !== undefined) imageBody[key] = extra[key];
+        });
+
+        var project = activeProject.value;
+        var logEntry = {
+          at: Date.now(),
+          project: project ? project.name : '',
+          node: String(node.data.label || id),
+          url: imageEndpoint(),
+          request: imageBody,
+          status: 0,
+          ok: false,
+          durationMs: 0,
+          response: {}
+        };
+        var started = Date.now();
+        function logImageCall(status, ok, response) {
+          logEntry.status = status;
+          logEntry.ok = ok;
+          logEntry.durationMs = Date.now() - started;
+          logEntry.response = response;
+          addImageLog(logEntry);
+        }
+        busyNodes[id] = 'image';
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 120000);
+        try {
+          var res;
+          try {
+            res = await fetch(imageEndpoint(), {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + apiKey
+              },
+              body: JSON.stringify(imageBody),
+              signal: controller.signal
+            });
+          } catch (networkError) {
+            if (networkError && networkError.name === 'AbortError') {
+              logImageCall('aborted', false, { error: 'aborted after 120s' });
+              throw networkError;
+            }
+            logImageCall('network', false, { error: 'network error (CORS or offline)' });
+            throw new Error('__NETWORK__');
+          }
+          if (!res.ok) {
+            var errorText = '';
+            try { errorText = await res.text(); } catch (e) { /* ignore */ }
+            logImageCall(res.status, false, { error: errorText.slice(0, 1000) || '(empty body)' });
+            throw httpError(res.status, errorText);
+          }
+          var data = await res.json();
+          var item = data && Array.isArray(data.data) ? data.data[0] : null;
+          var url = '';
+          if (item && item.url) url = String(item.url);
+          else if (item && item.b64_json) url = 'data:image/png;base64,' + String(item.b64_json);
+          if (!url) {
+            logImageCall(res.status, false, { error: 'empty image data' });
+            throw new Error('__EMPTY__');
+          }
+          logImageCall(res.status, true, url.indexOf('data:') === 0
+            ? { image: 'base64 (' + url.length + ' chars)' }
+            : { url: url.slice(0, 2000) });
+          if (!activeProject.value || activeProject.value.id !== project.id) return false;
+          var fresh = nodeById(id);
+          if (!fresh) return false;
+          flow.updateNode(id, {
+            data: Object.assign({}, fresh.data, {
+              image: url.slice(0, 2000),
+              imagePrompt: prompt.slice(0, 500),
+              imagePromptUpdatedAt: Date.now()
+            })
+          });
+          scheduleSave();
+          push('assistant', t('nodeImaged').replace('{name}', fresh.data.label));
+          return true;
+        } catch (error) {
+          var message = nodeErrorText(error, t('errImage'));
+          if (activeProject.value && activeProject.value.id === project.id) {
+            push('error', message);
+          }
+          if (imageGen.value && imageGen.value.id === id) imageGen.value.error = message;
+          return false;
+        } finally {
+          clearTimeout(timer);
+          delete busyNodes[id];
+        }
+      }
+
+      function openEditor(id) {
+        var node = nodeById(id);
+        if (!node) return;
+        editor.value = {
+          id: id,
+          label: String(node.data.label || ''),
+          content: String(node.data.content || ''),
+          imagePrompt: String(node.data.imagePrompt || '')
+        };
+      }
+
+      function closeEditor() {
+        editor.value = null;
+      }
+
+      function saveEditor() {
+        var draft = editor.value;
+        if (!draft) return;
+        var node = nodeById(draft.id);
+        if (!node) {
+          closeEditor();
+          return;
+        }
+        var label = String(draft.label || '').trim() || node.data.label;
+        var nextContent = String(draft.content || '').slice(0, 4000);
+        var nextPrompt = String(draft.imagePrompt || '').slice(0, 500);
+        var data = Object.assign({}, node.data, {
+          label: label.slice(0, 120),
+          content: nextContent,
+          imagePrompt: nextPrompt
+        });
+        if (nextContent !== String(node.data.content || '')) data.contentUpdatedAt = Date.now();
+        if (nextPrompt !== String(node.data.imagePrompt || '')) data.imagePromptUpdatedAt = Date.now();
+        flow.updateNode(draft.id, { data: data });
+        editor.value = null;
+        scheduleSave();
+      }
+
       // Prior turns, so follow-ups like "再加一个节点" keep their context.
       // The current request was already pushed to messages, so drop the last one.
       function historyMessages() {
@@ -1716,6 +3170,7 @@
         var project = activeProject.value;
         push('user', request);
         loading.value = true;
+        stopRequested = false;
         requestController = new AbortController();
         var controller = requestController;
         var timeout = setTimeout(function () { controller.abort(); }, 180000);
@@ -1726,7 +3181,7 @@
             model: settings.value.model,
             messages: buildMessages(graph, request),
             temperature: 0.2,
-            max_tokens: 4000
+            max_tokens: 8000
           };
           if (settings.value.model !== 'deepseek-reasoner') {
             body.response_format = { type: 'json_object' };
@@ -1768,7 +3223,7 @@
             try { parsed = parseGraph(raw); } catch (e) { parsed = null; }
           }
 
-          var reply = parsed && typeof parsed.reply === 'string' ? parsed.reply.trim() : '';
+          var reply = extractReply(parsed);
           var next = null;
           var changed = false;
 
@@ -1792,7 +3247,8 @@
             reply = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').slice(0, 2000);
           }
           if (!reply && !changed) {
-            throw new Error('__JSON__');
+            if (parsed) reply = t('noChange');
+            else throw new Error('__JSON__');
           }
           if (!activeProject.value || activeProject.value.id !== project.id) {
             throw new Error('__SWITCHED__');
@@ -1807,23 +3263,29 @@
           var switched = !activeProject.value || activeProject.value.id !== project.id;
           var message = error && error.message ? error.message : String(error);
           if (!switched && message !== '__SWITCHED__') {
-            if (message === '__NETWORK__') message = t('errNetwork');
-            else if (message === '__JSON__') message = t('errJson');
-            else if (message === 'ERR401') message = t('err401');
-            else if (message === 'ERR402') message = t('err402');
-            else if (message === 'ERR429') message = t('err429');
-            else if (message.indexOf('HTTP ') === 0) message = t('errHttp') + ' ' + message.slice(5);
-            else if (error && error.name === 'AbortError') message = t('errAborted');
-            push('error', message);
+            if (error && error.name === 'AbortError' && stopRequested) {
+              push('assistant', t('stopped'));
+            } else {
+              if (message === '__NETWORK__') message = t('errNetwork');
+              else if (message === '__JSON__') message = t('errJson');
+              else if (message === 'ERR401') message = t('err401');
+              else if (message === 'ERR402') message = t('err402');
+              else if (message === 'ERR429') message = t('err429');
+              else if (message.indexOf('HTTP ') === 0) message = t('errHttp') + ' ' + message.slice(5);
+              else if (error && error.name === 'AbortError') message = t('errAborted');
+              push('error', message);
+            }
           }
         } finally {
           clearTimeout(timeout);
           requestController = null;
           loading.value = false;
+          stopRequested = false;
         }
       }
 
       function stop() {
+        stopRequested = true;
         if (requestController) requestController.abort();
       }
 
@@ -1840,6 +3302,17 @@
         messages: messages,
         prompt: prompt,
         addKind: addKind,
+        busyNodes: busyNodes,
+        editor: editor,
+        aiEditor: aiEditor,
+        aiCurrentText: aiCurrentText,
+        imageGen: imageGen,
+        imageModelOptions: imageModelOptions,
+        imageSizeOptions: imageSizeOptions,
+        imagePreview: imagePreview,
+        imageLogs: imageLogs,
+        imageLogsOpen: imageLogsOpen,
+        nodeActionLabels: nodeActionLabels,
         loading: loading,
         showKey: showKey,
         elements: elements,
@@ -1865,6 +3338,26 @@
         deleteSelection: deleteSelection,
         editNodeLabel: editNodeLabel,
         editEdgeLabel: editEdgeLabel,
+        openAiEditor: openAiEditor,
+        closeAiEditor: closeAiEditor,
+        runAiOptimize: runAiOptimize,
+        openImagePreview: openImagePreview,
+        closeImagePreview: closeImagePreview,
+        downloadImage: downloadImage,
+        openImageGen: openImageGen,
+        closeImageGen: closeImageGen,
+        runImageGen: runImageGen,
+        runImageRefine: runImageRefine,
+        onImageCompositionChange: onImageCompositionChange,
+        applyPromptSource: applyPromptSource,
+        openImageLogs: openImageLogs,
+        closeImageLogs: closeImageLogs,
+        clearImageLogs: clearImageLogs,
+        prettyLog: prettyLog,
+        logTime: logTime,
+        openEditor: openEditor,
+        closeEditor: closeEditor,
+        saveEditor: saveEditor,
         onConnect: onConnect,
         touch: touch,
         fit: fit,

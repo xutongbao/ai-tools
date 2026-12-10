@@ -45,9 +45,9 @@ window.AI_TOOLS = [
         name: '流程画布生成',
         nameEn: 'Flow Agent',
         path: 'tools/flow-agent/index.html',
-        desc: '用 DeepSeek 生成 Vue Flow 节点图，支持多项目与本地保存',
-        descEn: 'Generate Vue Flow graphs with DeepSeek, multiple projects, local storage',
-        tags: ['ai', 'deepseek', 'vue-flow', 'graph', 'flowchart']
+        desc: '用 DeepSeek 生成 Vue Flow 节点图，节点可写脚本、用智谱生图',
+        descEn: 'DeepSeek Vue Flow graphs; nodes write scripts and draw images with Zhipu',
+        tags: ['ai', 'deepseek', 'zhipu', 'vue-flow', 'graph', 'image']
       }
     ]
   }
